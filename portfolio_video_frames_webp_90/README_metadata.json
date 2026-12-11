@@ -1,0 +1,7 @@
+{
+  "source": "Original 15-second video, 24 FPS, 1280x720",
+  "frames": 360,
+  "format": "WebP",
+  "quality_setting": 90,
+  "note": "Smaller lossy web images for easier download and website delivery. Original PNG lossless archive remains unchanged."
+}
