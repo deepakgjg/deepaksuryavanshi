@@ -978,7 +978,7 @@
 
     if (scope === document) {
       const targets = document.querySelectorAll(
-        '.split-header, .center-header, .showcase-frame, .stat-card, .tools-strip, .service-card, .compare-card, .conic-glow-wrap, .pricing-card, .faq-item, .cta-banner-card, .contact-card'
+        '.split-header, .center-header, .showcase-frame, .stat-card, .tools-strip, .exp-3d-stage, .exp-craft-panel, .service-card, .compare-card, .conic-glow-wrap, .pricing-card, .faq-item, .cta-banner-card, .contact-card'
       );
       targets.forEach((el, idx) => {
         if (!el.hasAttribute('data-reveal')) {
@@ -1678,11 +1678,368 @@
     });
   }
 
+  function setupExperienceVfx() {
+    const section = document.getElementById('experience');
+    const canvas = document.getElementById('exp-vfx-canvas');
+    if (!section) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    // 1. Deep multi-layer 3D parallax card tilt (--rx, --ry, --mx, --my)
+    if (finePointer && !reducedMotion) {
+      const deepTargets = [
+        ...Array.from(section.querySelectorAll('.exp-card-3d')).map((el) => ({ el, maxDeg: 9.5 })),
+        ...Array.from(section.querySelectorAll('.exp-craft-panel')).map((el) => ({ el, maxDeg: 4.0 })),
+      ];
+
+      deepTargets.forEach(({ el, maxDeg }) => {
+        if (el.dataset.expTiltBound === '1') return;
+        el.dataset.expTiltBound = '1';
+
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          const nx = clamp((e.clientX - r.left) / r.width, 0, 1);
+          const ny = clamp((e.clientY - r.top) / r.height, 0, 1);
+          const rx = (0.5 - ny) * (maxDeg * 2);
+          const ry = (nx - 0.5) * (maxDeg * 2);
+          el.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+          el.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+          el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+          el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+        });
+
+        el.addEventListener('pointerleave', () => {
+          el.style.setProperty('--rx', '0deg');
+          el.style.setProperty('--ry', '0deg');
+        });
+      });
+    }
+
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Pre-defined local geometry for true 3D wireframe polyhedrons (cubes & octahedrons)
+    const CUBE_VERTS = [
+      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+      [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+    ];
+    const CUBE_EDGES = [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7],
+    ];
+    const OCTA_VERTS = [
+      [0, -1.35, 0], [1.25, 0, 0], [0, 0, 1.25], [-1.25, 0, 0], [0, 0, -1.25], [0, 1.35, 0],
+    ];
+    const OCTA_EDGES = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [5, 1], [5, 2], [5, 3], [5, 4],
+      [1, 2], [2, 3], [3, 4], [4, 1],
+    ];
+
+    const isNarrow = window.innerWidth < 760;
+    const shapeCount = isNarrow ? 5 : 9;
+    const orbCount = isNarrow ? 18 : 34;
+
+    const shapes = Array.from({ length: shapeCount }, (_, idx) => ({
+      kind: idx % 2 === 0 ? 'octa' : 'cube',
+      x: (Math.random() - 0.5) * 2.1,
+      y: (Math.random() - 0.5) * 1.9,
+      z: 140 + Math.random() * 520,
+      size: 26 + Math.random() * 34,
+      rx: Math.random() * Math.PI * 2,
+      ry: Math.random() * Math.PI * 2,
+      rz: Math.random() * Math.PI * 2,
+      vrx: (Math.random() - 0.5) * 0.55,
+      vry: (Math.random() - 0.5) * 0.65,
+      vrz: (Math.random() - 0.5) * 0.35,
+      vy: -(0.025 + Math.random() * 0.035),
+      driftPhase: Math.random() * Math.PI * 2,
+    }));
+
+    const orbs = Array.from({ length: orbCount }, () => ({
+      x: (Math.random() - 0.5) * 2.2,
+      y: (Math.random() - 0.5) * 2.0,
+      z: 80 + Math.random() * 620,
+      r: 2.2 + Math.random() * 3.8,
+      vy: -(0.03 + Math.random() * 0.06),
+      vx: (Math.random() - 0.5) * 0.025,
+      pulse: Math.random() * Math.PI * 2,
+      isHot: Math.random() < 0.45,
+    }));
+
+    const shockwaves = [];
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let pointerActive = false;
+    let smoothScrollShift = 0;
+    let lastScrollY = window.scrollY;
+    let w = 0;
+    let h = 0;
+    let rafId = 0;
+    let isVisible = false;
+    let lastTs = performance.now();
+
+    const resizeCanvas = () => {
+      const rect = section.getBoundingClientRect();
+      w = Math.max(1, Math.round(rect.width));
+      h = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    if (finePointer) {
+      section.addEventListener('pointermove', (e) => {
+        const rect = section.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        pointerActive = true;
+      });
+      section.addEventListener('pointerleave', () => {
+        pointerActive = false;
+      });
+      section.addEventListener('click', (e) => {
+        if (reducedMotion) return;
+        const rect = section.getBoundingClientRect();
+        shockwaves.push({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          r: 10,
+          maxR: 260,
+          life: 0,
+          maxLife: 0.72,
+        });
+      });
+    }
+
+    const projectVertex = (vx, vy, vz, obj, camShiftX, camShiftY, focal) => {
+      const cx = Math.cos(obj.rx);
+      const sx = Math.sin(obj.rx);
+      const cy = Math.cos(obj.ry);
+      const sy = Math.sin(obj.ry);
+      const cz = Math.cos(obj.rz);
+      const sz = Math.sin(obj.rz);
+
+      // Rotate around X -> Y -> Z in 3D space
+      const y1 = vy * cx - vz * sx;
+      const z1 = vy * sx + vz * cx;
+      const x2 = vx * cy + z1 * sy;
+      const z2 = -vx * sy + z1 * cy;
+      const x3 = x2 * cz - y1 * sz;
+      const y3 = x2 * sz + y1 * cz;
+
+      const worldX = obj.x * w * 0.54 + x3 * obj.size + camShiftX * (320 / (obj.z + 180));
+      const worldY = obj.y * h * 0.54 + y3 * obj.size + camShiftY * (240 / (obj.z + 180));
+      const scale = focal / (focal + obj.z + z2 * obj.size);
+
+      return {
+        sx: w * 0.5 + worldX * scale,
+        sy: h * 0.5 + worldY * scale,
+        scale,
+      };
+    };
+
+    const drawFrame = (now) => {
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+
+      const scrollDelta = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      smoothScrollShift = lerp(smoothScrollShift, clamp(scrollDelta * 0.35, -36, 36), 0.14);
+
+      ctx.clearRect(0, 0, w, h);
+      const focal = Math.max(420, w * 0.52);
+      const normMouseX = pointerActive ? (pointerX / Math.max(1, w) - 0.5) * 2 : 0;
+      const normMouseY = pointerActive ? (pointerY / Math.max(1, h) - 0.5) * 2 : 0;
+      const camShiftX = -normMouseX * 48;
+      const camShiftY = -normMouseY * 36 + smoothScrollShift;
+
+      const projectedOrbs = [];
+
+      // 1. 3D Bokeh Embers + Magnetic Cursor Pull
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        if (!reducedMotion) {
+          o.y += (o.vy - smoothScrollShift * 0.0012) * dt;
+          o.x += o.vx * dt;
+          o.pulse += dt * 2.4;
+          if (o.y < -1.08) o.y = 1.08;
+          if (o.y > 1.08) o.y = -1.08;
+          if (o.x < -1.15) o.x = 1.15;
+          if (o.x > 1.15) o.x = -1.15;
+        }
+
+        const scale = focal / (focal + o.z);
+        let sx = w * 0.5 + (o.x * w * 0.54 + camShiftX * (280 / (o.z + 160))) * scale;
+        let sy = h * 0.5 + (o.y * h * 0.54 + camShiftY * (240 / (o.z + 160))) * scale;
+
+        if (pointerActive && !reducedMotion) {
+          const dx = pointerX - sx;
+          const dy = pointerY - sy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 220 && dist > 1) {
+            const pull = (1 - dist / 220) * 14 * scale;
+            sx += (dx / dist) * pull;
+            sy += (dy / dist) * pull;
+            projectedOrbs.push({ sx, sy, dist, scale });
+          }
+        }
+
+        const glowAlpha = (0.28 + 0.25 * Math.sin(o.pulse)) * clamp(scale * 1.15, 0.25, 0.95);
+        const rad = Math.max(1.2, o.r * scale * 1.45);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = o.isHot
+          ? `rgba(255, 168, 76, ${glowAlpha.toFixed(2)})`
+          : `rgba(251, 69, 4, ${(glowAlpha * 0.88).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Magnetic Neural Energy Threads around Cursor
+      if (pointerActive && projectedOrbs.length > 0 && !reducedMotion) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < projectedOrbs.length; i++) {
+          const node = projectedOrbs[i];
+          const alpha = (1 - node.dist / 220) * 0.36;
+          ctx.strokeStyle = `rgba(255, 138, 61, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(pointerX, pointerY);
+          ctx.lineTo(node.sx, node.sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 3. Rotating 3D Wireframe Polyhedrons (Depth-projected Cubes & Octahedrons)
+      for (let i = 0; i < shapes.length; i++) {
+        const sh = shapes[i];
+        if (!reducedMotion) {
+          sh.rx += sh.vrx * dt;
+          sh.ry += sh.vry * dt;
+          sh.rz += sh.vrz * dt;
+          sh.y += (sh.vy - smoothScrollShift * 0.0008) * dt;
+          sh.driftPhase += dt * 0.9;
+          sh.x += Math.sin(sh.driftPhase) * 0.012 * dt;
+          if (sh.y < -1.12) sh.y = 1.12;
+          if (sh.y > 1.12) sh.y = -1.12;
+        }
+
+        const verts = sh.kind === 'octa' ? OCTA_VERTS : CUBE_VERTS;
+        const edges = sh.kind === 'octa' ? OCTA_EDGES : CUBE_EDGES;
+        const pts = verts.map(([vx, vy, vz]) => projectVertex(vx, vy, vz, sh, camShiftX, camShiftY, focal));
+
+        const depthAlpha = clamp(1.15 - sh.z / 720, 0.14, 0.48);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = sh.kind === 'octa'
+          ? `rgba(255, 146, 68, ${depthAlpha.toFixed(2)})`
+          : `rgba(251, 69, 4, ${(depthAlpha * 0.85).toFixed(2)})`;
+        ctx.lineWidth = clamp(1.25 * (pts[0] ? pts[0].scale : 1), 0.75, 1.8);
+
+        ctx.beginPath();
+        for (let e = 0; e < edges.length; e++) {
+          const a = pts[edges[e][0]];
+          const b = pts[edges[e][1]];
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+        }
+        ctx.stroke();
+
+        // Crisp Glowing Vertex Nodes
+        ctx.fillStyle = `rgba(255, 224, 178, ${(depthAlpha * 1.1).toFixed(2)})`;
+        for (let v = 0; v < pts.length; v++) {
+          ctx.beginPath();
+          ctx.arc(pts[v].sx, pts[v].sy, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. Expanding Interactive 3D Shockwaves on Click
+      for (let s = shockwaves.length - 1; s >= 0; s--) {
+        const sw = shockwaves[s];
+        sw.life += dt;
+        if (sw.life >= sw.maxLife) {
+          shockwaves.splice(s, 1);
+          continue;
+        }
+        const sp = sw.life / sw.maxLife;
+        const rad = lerp(10, sw.maxR, 1 - Math.pow(1 - sp, 3));
+        const alpha = (1 - sp) * 0.55;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(255, 148, 66, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = 2.0 * (1 - sp * 0.6);
+        ctx.beginPath();
+        ctx.ellipse(sw.x, sw.y, rad, rad * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (!reducedMotion && isVisible) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const startLoop = () => {
+      if (reducedMotion) {
+        drawFrame(performance.now());
+        return;
+      }
+      if (!rafId && isVisible) {
+        lastTs = performance.now();
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    if (typeof IntersectionObserver === 'function') {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+              resizeCanvas();
+              startLoop();
+            } else {
+              stopLoop();
+            }
+          });
+        },
+        { threshold: 0.02, rootMargin: '140px 0px' }
+      );
+      obs.observe(section);
+    } else {
+      isVisible = true;
+      startLoop();
+    }
+  }
+
   function init() {
     populateTracksAndProjects();
     setupHeroAndShowcase();
     setupHeroBurnVfx();
     setupToolLogosFireVfx();
+    setupExperienceVfx();
     setupInteractions();
     setupScrollRevealAndTilt();
   }
