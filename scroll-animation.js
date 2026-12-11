@@ -1040,6 +1040,390 @@
     }
   }
 
+  let cachedFireTextures = null;
+
+  function getFireSpriteTextures() {
+    if (cachedFireTextures) return cachedFireTextures;
+
+    const makeRadialSprite = (size, stops) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const gCtx = c.getContext('2d');
+      if (!gCtx) return c;
+      const half = size * 0.5;
+      const grad = gCtx.createRadialGradient(half, half, 0, half, half, half);
+      stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+      gCtx.fillStyle = grad;
+      gCtx.fillRect(0, 0, size, size);
+      return c;
+    };
+
+    cachedFireTextures = {
+      flameCoreTex: makeRadialSprite(64, [
+        [0, 'rgba(255, 255, 240, 0.95)'],
+        [0.22, 'rgba(255, 224, 102, 0.72)'],
+        [0.52, 'rgba(255, 118, 12, 0.34)'],
+        [0.82, 'rgba(210, 24, 0, 0.09)'],
+        [1, 'rgba(180, 10, 0, 0)'],
+      ]),
+      flameTongueTex: makeRadialSprite(96, [
+        [0, 'rgba(255, 185, 48, 0.78)'],
+        [0.35, 'rgba(251, 78, 6, 0.52)'],
+        [0.7, 'rgba(195, 18, 0, 0.18)'],
+        [1, 'rgba(120, 4, 0, 0)'],
+      ]),
+      smokeTex: makeRadialSprite(96, [
+        [0, 'rgba(24, 17, 15, 0.42)'],
+        [0.45, 'rgba(36, 26, 23, 0.22)'],
+        [1, 'rgba(20, 14, 12, 0)'],
+      ]),
+    };
+
+    return cachedFireTextures;
+  }
+
+  function createBurnSampler(imgEl, options) {
+    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return null;
+    const sampleWidth = (options && options.sampleWidth) || 240;
+    const fadeBottom = Boolean(options && options.fadeBottom);
+
+    const sw = sampleWidth;
+    const sh = Math.max(1, Math.round(sw * (imgEl.naturalHeight / imgEl.naturalWidth)));
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = sw;
+    workCanvas.height = sh;
+    const workCtx = workCanvas.getContext('2d');
+    if (!workCtx) return null;
+
+    workCtx.drawImage(imgEl, 0, 0, sw, sh);
+    try {
+      const snap = workCtx.getImageData(0, 0, sw, sh);
+      const origData = new Uint8ClampedArray(snap.data);
+      if (fadeBottom) {
+        for (let y = 0; y < sh; y++) {
+          const ny = y / sh;
+          if (ny > 0.78) {
+            const fade = Math.max(0, 1 - (ny - 0.78) / 0.22);
+            for (let x = 0; x < sw; x++) {
+              const o = (y * sw + x) * 4 + 3;
+              origData[o] = Math.round(origData[o] * fade);
+            }
+          }
+        }
+      }
+
+      const workImgData = workCtx.createImageData(sw, sh);
+      const burnThresh = new Float32Array(sw * sh);
+      for (let y = 0; y < sh; y++) {
+        const ny = y / sh;
+        for (let x = 0; x < sw; x++) {
+          const nx = x / sw;
+          // Multi-harmonic organic licking-flame contour sweeping UPWARD from bottom (1.0 -> 0.0)
+          const licks =
+            Math.sin(nx * 22.0 + ny * 3.0) * 0.055 +
+            Math.cos(nx * 41.0 - ny * 11.0) * 0.032 +
+            Math.sin((nx - ny) * 58.0) * 0.018;
+          burnThresh[y * sw + x] = (1.0 - ny) * 0.8 + Math.abs(nx - 0.5) * 0.14 + licks;
+        }
+      }
+
+      return { sw, sh, origData, burnThresh, workCanvas, workCtx, workImgData };
+    } catch {
+      return null;
+    }
+  }
+
+  function runBurnToAshAnimation(cfg) {
+    const {
+      canvas,
+      ctx,
+      sampler,
+      cw,
+      ch,
+      drawX,
+      drawY,
+      drawW,
+      drawH,
+      durationMs,
+      scaleFactor,
+      isActive,
+      onRestoreReady,
+      onComplete,
+    } = cfg;
+
+    const { sw, sh, origData, burnThresh, workCanvas, workCtx, workImgData } = sampler;
+    const { flameCoreTex, flameTongueTex, smokeTex } = getFireSpriteTextures();
+    const isCompact = sw < 180;
+    const sc = clamp(scaleFactor || 1, 0.38, 1.0);
+
+    canvas.width = Math.round(cw);
+    canvas.height = Math.round(ch);
+
+    const flames = [];
+    const smokes = [];
+    const sparks = [];
+    const ashParticles = [];
+
+    const startLine = -0.12;
+    const endLine = 1.15;
+    let prevLine = startLine;
+    const burnStart = performance.now();
+    let prevFrame = burnStart;
+    let restored = false;
+
+    const stepBurn = (now) => {
+      if (!isActive()) return;
+      const dt = Math.min((now - prevFrame) / 1000, 0.05);
+      prevFrame = now;
+
+      const elapsed = now - burnStart;
+      const t = clamp(elapsed / durationMs, 0, 1);
+      const curLine = lerp(startLine, endLine, t);
+
+      const out = workImgData.data;
+      let flameQuota = isCompact ? 18 : 22;
+      let smokeQuota = isCompact ? 5 : 7;
+      let sparkQuota = isCompact ? 14 : 16;
+      let ashQuota = isCompact ? 34 : 44;
+      const burnSpawnProb = isCompact ? 0.34 : 0.16;
+      const flameEdgeProb = isCompact ? 0.095 : 0.025;
+
+      for (let i = 0; i < sw * sh; i++) {
+        const o = i * 4;
+        const a = origData[o + 3];
+        if (a === 0) {
+          out[o + 3] = 0;
+          continue;
+        }
+
+        const th = burnThresh[i];
+        const diff = th - curLine;
+
+        if (diff <= 0) {
+          out[o + 3] = 0;
+          if (th > prevLine && Math.random() < burnSpawnProb) {
+            const pxIdx = i % sw;
+            const pyIdx = Math.floor(i / sw);
+            const px = drawX + (pxIdx / sw) * drawW;
+            const py = drawY + (pyIdx / sh) * drawH;
+
+            if (ashQuota > 0 && Math.random() < 0.74) {
+              ashQuota -= 1;
+              const isFlake = Math.random() < 0.78;
+              ashParticles.push({
+                x: px + (Math.random() - 0.5) * 6 * sc,
+                y: py + (Math.random() - 0.5) * 6 * sc,
+                vx: (Math.random() - 0.5) * (isCompact ? 56 : 42),
+                vy: (isCompact ? 26 : 18) + Math.random() * (isCompact ? 54 : 68),
+                size: isFlake
+                  ? clamp((1.8 + Math.random() * 3.4) * (isCompact ? 0.78 : 1), 1.3, 4.8)
+                  : clamp((1.1 + Math.random() * 2.0) * (isCompact ? 0.85 : 1), 1.0, 3.0),
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 7,
+                flutter: Math.random() * Math.PI * 2,
+                heat: 0.95,
+                life: 0,
+                maxLife: (isCompact ? 1.05 : 1.55) + Math.random() * (isCompact ? 0.95 : 1.4),
+                shade: 46 + Math.floor(Math.random() * 72),
+                isFlake,
+              });
+            }
+
+            if (sparkQuota > 0 && Math.random() < 0.28) {
+              sparkQuota -= 1;
+              sparks.push({
+                x: px,
+                y: py,
+                px,
+                py,
+                vx: (Math.random() - 0.5) * 95 * sc,
+                vy: -(90 + Math.random() * 175) * sc,
+                life: 0,
+                maxLife: 0.3 + Math.random() * 0.42,
+                size: Math.max(1.0, (1.2 + Math.random() * 1.9) * (isCompact ? 0.8 : 1)),
+              });
+            }
+          }
+        } else if (diff < 0.032) {
+          out[o] = Math.round(origData[o] * 0.1);
+          out[o + 1] = Math.round(origData[o + 1] * 0.06);
+          out[o + 2] = Math.round(origData[o + 2] * 0.05);
+          out[o + 3] = a;
+        } else if (diff < 0.095) {
+          const f = 1 - (diff - 0.032) / 0.063;
+          out[o] = Math.min(255, Math.round(lerp(origData[o], 255, f * 0.96)));
+          out[o + 1] = Math.min(255, Math.round(lerp(origData[o + 1], f > 0.55 ? 225 : 95, f * 0.95)));
+          out[o + 2] = Math.min(255, Math.round(lerp(origData[o + 2], f > 0.78 ? 140 : 10, f * 0.92)));
+          out[o + 3] = a;
+
+          if (flameQuota > 0 && Math.random() < flameEdgeProb) {
+            flameQuota -= 1;
+            const pxIdx = i % sw;
+            const pyIdx = Math.floor(i / sw);
+            const px = drawX + (pxIdx / sw) * drawW;
+            const py = drawY + (pyIdx / sh) * drawH;
+            flames.push({
+              x: px + (Math.random() - 0.5) * 14 * sc,
+              y: py + (Math.random() - 0.5) * 10 * sc,
+              vx: (Math.random() - 0.5) * 32 * sc,
+              vy: -(95 + Math.random() * 145) * (isCompact ? 0.62 : 1),
+              w: (22 + Math.random() * 34) * sc,
+              h: (44 + Math.random() * 68) * sc,
+              curl: Math.random() * Math.PI * 2,
+              life: 0,
+              maxLife: (isCompact ? 0.26 : 0.34) + Math.random() * 0.3,
+              isCore: Math.random() < 0.44,
+            });
+
+            if (smokeQuota > 0 && Math.random() < 0.4) {
+              smokeQuota -= 1;
+              smokes.push({
+                x: px + (Math.random() - 0.5) * 18 * sc,
+                y: py - 14 * sc,
+                vx: (Math.random() - 0.5) * 26 * sc,
+                vy: -(62 + Math.random() * 68) * (isCompact ? 0.65 : 1),
+                size: (38 + Math.random() * 52) * sc,
+                life: 0,
+                maxLife: 0.72 + Math.random() * 0.62,
+              });
+            }
+          }
+        } else {
+          out[o] = origData[o];
+          out[o + 1] = origData[o + 1];
+          out[o + 2] = origData[o + 2];
+          out[o + 3] = a;
+        }
+      }
+
+      prevLine = curLine;
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (t < 1) {
+        workCtx.putImageData(workImgData, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(workCanvas, drawX, drawY, drawW, drawH);
+      }
+
+      if (!restored && t >= 0.86) {
+        restored = true;
+        if (onRestoreReady) onRestoreReady();
+      }
+
+      for (let sIdx = smokes.length - 1; sIdx >= 0; sIdx--) {
+        const sm = smokes[sIdx];
+        sm.life += dt;
+        if (sm.life >= sm.maxLife) {
+          smokes.splice(sIdx, 1);
+          continue;
+        }
+        const sp = sm.life / sm.maxLife;
+        sm.x += (sm.vx + Math.sin(sm.life * 4.0) * 18 * sc) * dt;
+        sm.y += sm.vy * dt;
+        const curSize = sm.size * (0.7 + sp * 1.15);
+        ctx.save();
+        ctx.globalAlpha = Math.sin(sp * Math.PI) * 0.65;
+        ctx.drawImage(smokeTex, sm.x - curSize * 0.5, sm.y - curSize * 0.5, curSize, curSize);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let fIdx = flames.length - 1; fIdx >= 0; fIdx--) {
+        const fl = flames[fIdx];
+        fl.life += dt;
+        if (fl.life >= fl.maxLife) {
+          flames.splice(fIdx, 1);
+          continue;
+        }
+        const fp = fl.life / fl.maxLife;
+        fl.x += (fl.vx + Math.sin(fl.life * 13.0 + fl.curl) * 40 * sc) * dt;
+        fl.y += fl.vy * dt;
+        const shrink = 1.0 - fp * 0.55;
+        const fw = fl.w * shrink;
+        const fh = fl.h * (0.85 + fp * 0.55);
+        ctx.globalAlpha = Math.sin(Math.min(1, fp * 1.15) * Math.PI) * (fl.isCore ? 0.92 : 0.78);
+        ctx.drawImage(fl.isCore ? flameCoreTex : flameTongueTex, fl.x - fw * 0.5, fl.y - fh * 0.72, fw, fh);
+      }
+
+      for (let k = sparks.length - 1; k >= 0; k--) {
+        const sp = sparks[k];
+        sp.life += dt;
+        if (sp.life >= sp.maxLife) {
+          sparks.splice(k, 1);
+          continue;
+        }
+        sp.px = sp.x;
+        sp.py = sp.y;
+        sp.vx += (Math.random() - 0.5) * 220 * sc * dt;
+        sp.vy += 45 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        const alpha = 1 - sp.life / sp.maxLife;
+        ctx.strokeStyle = `rgba(255, ${Math.round(145 + alpha * 100)}, 40, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = sp.size;
+        ctx.beginPath();
+        ctx.moveTo(sp.px, sp.py);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      for (let p = ashParticles.length - 1; p >= 0; p--) {
+        const pt = ashParticles[p];
+        pt.life += dt;
+        if (pt.life >= pt.maxLife || pt.y > ch + 14) {
+          ashParticles.splice(p, 1);
+          continue;
+        }
+        pt.vy += (isCompact ? 115 : 155) * dt;
+        pt.vx += Math.sin(pt.life * 6.5 + pt.flutter) * (isCompact ? 28 : 34) * dt;
+        pt.vx *= 0.982;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.rot += pt.vrot * dt;
+        pt.heat = Math.max(0, pt.heat - dt * 1.9);
+
+        const fadeAlpha = clamp(1 - pt.life / pt.maxLife, 0, 1);
+        const tumbleX = 0.45 + 0.55 * Math.abs(Math.cos(pt.life * 7.0 + pt.flutter));
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.scale(tumbleX, 1);
+        if (pt.heat > 0.22) {
+          const gVal = Math.round(75 + pt.heat * 145);
+          ctx.fillStyle = `rgba(255, ${gVal}, 24, ${(fadeAlpha * 0.95).toFixed(2)})`;
+        } else {
+          const s = pt.shade;
+          ctx.fillStyle = `rgba(${s}, ${Math.max(0, s - 6)}, ${Math.max(0, s - 10)}, ${(fadeAlpha * 0.92).toFixed(2)})`;
+        }
+        if (pt.isFlake) {
+          ctx.beginPath();
+          ctx.moveTo(-pt.size * 0.7, -pt.size * 0.25);
+          ctx.lineTo(pt.size * 0.4, -pt.size * 0.55);
+          ctx.lineTo(pt.size * 0.75, pt.size * 0.25);
+          ctx.lineTo(-pt.size * 0.35, pt.size * 0.5);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, pt.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (t < 1 || flames.length > 0 || smokes.length > 0 || sparks.length > 0 || ashParticles.length > 0) {
+        cfg.onRaf(window.requestAnimationFrame(stepBurn));
+      } else {
+        onComplete();
+      }
+    };
+
+    return window.requestAnimationFrame(stepBurn);
+  }
+
   function setupHeroBurnVfx() {
     const heroVisual = document.getElementById('hero-visual');
     const stage = document.getElementById('hero-portrait-stage');
@@ -1055,97 +1439,19 @@
     let heatTimer = 0;
     let burnTimer = 0;
     let burnRaf = 0;
+    let sampler = null;
 
-    let sw = 0;
-    let sh = 0;
-    let origData = null;
-    let burnThresh = null;
-    let workCanvas = null;
-    let workCtx = null;
-    let workImgData = null;
-
-    // Pre-render soft fire & charcoal smoke textures once for 60fps additive real-fire blending
-    const makeRadialSprite = (size, stops) => {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const gCtx = c.getContext('2d');
-      if (!gCtx) return c;
-      const half = size * 0.5;
-      const grad = gCtx.createRadialGradient(half, half, 0, half, half, half);
-      stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
-      gCtx.fillStyle = grad;
-      gCtx.fillRect(0, 0, size, size);
-      return c;
-    };
-
-    const flameCoreTex = makeRadialSprite(64, [
-      [0, 'rgba(255, 255, 240, 0.95)'],
-      [0.22, 'rgba(255, 224, 102, 0.72)'],
-      [0.52, 'rgba(255, 118, 12, 0.34)'],
-      [0.82, 'rgba(210, 24, 0, 0.09)'],
-      [1, 'rgba(180, 10, 0, 0)'],
-    ]);
-    const flameTongueTex = makeRadialSprite(96, [
-      [0, 'rgba(255, 185, 48, 0.78)'],
-      [0.35, 'rgba(251, 78, 6, 0.52)'],
-      [0.7, 'rgba(195, 18, 0, 0.18)'],
-      [1, 'rgba(120, 4, 0, 0)'],
-    ]);
-    const smokeTex = makeRadialSprite(96, [
-      [0, 'rgba(24, 17, 15, 0.42)'],
-      [0.45, 'rgba(36, 26, 23, 0.22)'],
-      [1, 'rgba(20, 14, 12, 0)'],
-    ]);
-
-    const prepareSampler = () => {
-      if (!bCtx || !vrImg.complete || !vrImg.naturalWidth) return;
-      sw = 280;
-      sh = Math.max(1, Math.round(sw * (vrImg.naturalHeight / vrImg.naturalWidth)));
-
-      workCanvas = document.createElement('canvas');
-      workCanvas.width = sw;
-      workCanvas.height = sh;
-      workCtx = workCanvas.getContext('2d');
-      if (!workCtx) return;
-
-      workCtx.drawImage(vrImg, 0, 0, sw, sh);
-      try {
-        const snap = workCtx.getImageData(0, 0, sw, sh);
-        origData = new Uint8ClampedArray(snap.data);
-        for (let y = 0; y < sh; y++) {
-          const ny = y / sh;
-          if (ny > 0.78) {
-            const fade = Math.max(0, 1 - (ny - 0.78) / 0.22);
-            for (let x = 0; x < sw; x++) {
-              const o = (y * sw + x) * 4 + 3;
-              origData[o] = Math.round(origData[o] * fade);
-            }
-          }
-        }
-        workImgData = workCtx.createImageData(sw, sh);
-        burnThresh = new Float32Array(sw * sh);
-        for (let y = 0; y < sh; y++) {
-          const ny = y / sh;
-          for (let x = 0; x < sw; x++) {
-            const nx = x / sw;
-            // Multi-harmonic organic licking-flame contour sweeping UPWARD from bottom (1.0 -> 0.0)
-            const licks =
-              Math.sin(nx * 22.0 + ny * 3.0) * 0.055 +
-              Math.cos(nx * 41.0 - ny * 11.0) * 0.032 +
-              Math.sin((nx - ny) * 58.0) * 0.018;
-            burnThresh[y * sw + x] = (1.0 - ny) * 0.8 + Math.abs(nx - 0.5) * 0.14 + licks;
-          }
-        }
-      } catch {
-        origData = null;
+    const ensureSampler = () => {
+      if (!sampler) {
+        sampler = createBurnSampler(vrImg, { sampleWidth: 280, fadeBottom: true });
       }
+      return sampler;
     };
 
     if (vrImg.complete && vrImg.naturalWidth > 0) {
-      prepareSampler();
+      ensureSampler();
     } else {
-      vrImg.addEventListener('load', prepareSampler, { once: true });
+      vrImg.addEventListener('load', ensureSampler, { once: true });
     }
 
     const clearTimers = () => {
@@ -1168,9 +1474,9 @@
     const startBurnPhase = () => {
       clearTimers();
       if (state !== 'vr') return;
-      if (!origData) prepareSampler();
+      const activeSampler = ensureSampler();
 
-      if (reducedMotion || !bCtx || !origData || !workCtx || !workImgData) {
+      if (reducedMotion || !bCtx || !activeSampler) {
         resetToIdle();
         return;
       }
@@ -1182,14 +1488,12 @@
 
       const cw = Math.max(1, burnCanvas.clientWidth || stage.clientWidth * 1.24);
       const ch = Math.max(1, burnCanvas.clientHeight || stage.clientHeight * 1.48);
-      burnCanvas.width = Math.round(cw);
-      burnCanvas.height = Math.round(ch);
 
       const stageW = cw / 1.24;
       const stageH = ch / 1.48;
       const stageX = cw * (0.12 / 1.24);
       const stageY = ch * (0.18 / 1.48);
-      const imgAspect = sw / sh;
+      const imgAspect = activeSampler.sw / activeSampler.sh;
       const stageAspect = stageW / stageH;
       let drawW = stageW;
       let drawH = stageH;
@@ -1201,272 +1505,25 @@
       const drawX = stageX + (stageW - drawW) * 0.5;
       const drawY = stageY + (stageH - drawH) * 0.5;
 
-      const flames = [];
-      const smokes = [];
-      const sparks = [];
-      const ashParticles = [];
-
-      const startLine = -0.12;
-      const endLine = 1.15;
-      let prevLine = startLine;
-      const burnDurationMs = 2250;
-      const burnStart = performance.now();
-      let prevFrame = burnStart;
-      let restoredBase = false;
-
-      const stepBurn = (now) => {
-        if (state !== 'burning') return;
-        const dt = Math.min((now - prevFrame) / 1000, 0.05);
-        prevFrame = now;
-
-        const elapsed = now - burnStart;
-        const t = clamp(elapsed / burnDurationMs, 0, 1);
-        const curLine = lerp(startLine, endLine, t);
-
-        const out = workImgData.data;
-        let flameQuota = 22;
-        let smokeQuota = 7;
-        let sparkQuota = 16;
-        let ashQuota = 44;
-
-        for (let i = 0; i < sw * sh; i++) {
-          const o = i * 4;
-          const a = origData[o + 3];
-          if (a === 0) {
-            out[o + 3] = 0;
-            continue;
-          }
-
-          const th = burnThresh[i];
-          const diff = th - curLine;
-
-          if (diff <= 0) {
-            out[o + 3] = 0;
-            if (th > prevLine && Math.random() < 0.16) {
-              const pxIdx = i % sw;
-              const pyIdx = Math.floor(i / sw);
-              const px = drawX + (pxIdx / sw) * drawW;
-              const py = drawY + (pyIdx / sh) * drawH;
-
-              if (ashQuota > 0 && Math.random() < 0.72) {
-                ashQuota -= 1;
-                const isFlake = Math.random() < 0.78;
-                ashParticles.push({
-                  x: px + (Math.random() - 0.5) * 6,
-                  y: py + (Math.random() - 0.5) * 6,
-                  vx: (Math.random() - 0.5) * 42,
-                  vy: 18 + Math.random() * 68,
-                  size: isFlake ? 1.8 + Math.random() * 3.4 : 1.1 + Math.random() * 2.0,
-                  rot: Math.random() * Math.PI * 2,
-                  vrot: (Math.random() - 0.5) * 7,
-                  flutter: Math.random() * Math.PI * 2,
-                  heat: 0.95,
-                  life: 0,
-                  maxLife: 1.55 + Math.random() * 1.4,
-                  shade: 46 + Math.floor(Math.random() * 72),
-                  isFlake,
-                });
-              }
-
-              if (sparkQuota > 0 && Math.random() < 0.25) {
-                sparkQuota -= 1;
-                sparks.push({
-                  x: px,
-                  y: py,
-                  px,
-                  py,
-                  vx: (Math.random() - 0.5) * 95,
-                  vy: -(90 + Math.random() * 175),
-                  life: 0,
-                  maxLife: 0.35 + Math.random() * 0.48,
-                  size: 1.2 + Math.random() * 1.9,
-                });
-              }
-            }
-          } else if (diff < 0.028) {
-            // Molten blackened charcoal crust behind active fire
-            out[o] = Math.round(origData[o] * 0.1);
-            out[o + 1] = Math.round(origData[o + 1] * 0.06);
-            out[o + 2] = Math.round(origData[o + 2] * 0.05);
-            out[o + 3] = a;
-          } else if (diff < 0.088) {
-            // Blazing incandescent burn edge + live upward-licking flame tongues
-            const f = 1 - (diff - 0.028) / 0.06;
-            out[o] = Math.min(255, Math.round(lerp(origData[o], 255, f * 0.96)));
-            out[o + 1] = Math.min(255, Math.round(lerp(origData[o + 1], f > 0.55 ? 225 : 95, f * 0.95)));
-            out[o + 2] = Math.min(255, Math.round(lerp(origData[o + 2], f > 0.78 ? 140 : 10, f * 0.92)));
-            out[o + 3] = a;
-
-            if (flameQuota > 0 && Math.random() < 0.025) {
-              flameQuota -= 1;
-              const pxIdx = i % sw;
-              const pyIdx = Math.floor(i / sw);
-              const px = drawX + (pxIdx / sw) * drawW;
-              const py = drawY + (pyIdx / sh) * drawH;
-              flames.push({
-                x: px + (Math.random() - 0.5) * 14,
-                y: py + (Math.random() - 0.5) * 10,
-                vx: (Math.random() - 0.5) * 32,
-                vy: -(95 + Math.random() * 145),
-                w: 22 + Math.random() * 34,
-                h: 44 + Math.random() * 68,
-                curl: Math.random() * Math.PI * 2,
-                life: 0,
-                maxLife: 0.34 + Math.random() * 0.34,
-                isCore: Math.random() < 0.42,
-              });
-
-              if (smokeQuota > 0 && Math.random() < 0.4) {
-                smokeQuota -= 1;
-                smokes.push({
-                  x: px + (Math.random() - 0.5) * 18,
-                  y: py - 18,
-                  vx: (Math.random() - 0.5) * 28,
-                  vy: -(62 + Math.random() * 68),
-                  size: 38 + Math.random() * 52,
-                  life: 0,
-                  maxLife: 0.85 + Math.random() * 0.75,
-                });
-              }
-            }
-          } else {
-            out[o] = origData[o];
-            out[o + 1] = origData[o + 1];
-            out[o + 2] = origData[o + 2];
-            out[o + 3] = a;
-          }
-        }
-
-        prevLine = curLine;
-        bCtx.clearRect(0, 0, cw, ch);
-
-        // 1. Draw unburned silhouette with glowing fire crust
-        if (t < 1) {
-          workCtx.putImageData(workImgData, 0, 0);
-          bCtx.imageSmoothingEnabled = true;
-          bCtx.drawImage(workCanvas, drawX, drawY, drawW, drawH);
-        }
-
-        if (!restoredBase && t >= 0.86) {
-          restoredBase = true;
+      burnRaf = runBurnToAshAnimation({
+        canvas: burnCanvas,
+        ctx: bCtx,
+        sampler: activeSampler,
+        cw,
+        ch,
+        drawX,
+        drawY,
+        drawW,
+        drawH,
+        durationMs: 2250,
+        scaleFactor: 1.0,
+        isActive: () => state === 'burning',
+        onRaf: (id) => { burnRaf = id; },
+        onRestoreReady: () => {
           heroVisual.classList.add('is-base-restoring');
-        }
-
-        // 2. Draw curling dark smoke behind/above bright flames
-        for (let sIdx = smokes.length - 1; sIdx >= 0; sIdx--) {
-          const sm = smokes[sIdx];
-          sm.life += dt;
-          if (sm.life >= sm.maxLife) {
-            smokes.splice(sIdx, 1);
-            continue;
-          }
-          const sp = sm.life / sm.maxLife;
-          sm.x += (sm.vx + Math.sin(sm.life * 4.0) * 18) * dt;
-          sm.y += sm.vy * dt;
-          const curSize = sm.size * (0.7 + sp * 1.15);
-          bCtx.save();
-          bCtx.globalAlpha = Math.sin(sp * Math.PI) * 0.65;
-          bCtx.drawImage(smokeTex, sm.x - curSize * 0.5, sm.y - curSize * 0.5, curSize, curSize);
-          bCtx.restore();
-        }
-
-        // 3. Draw REAL multi-layered roaring flames using additive 'lighter' blend
-        bCtx.save();
-        bCtx.globalCompositeOperation = 'lighter';
-        for (let fIdx = flames.length - 1; fIdx >= 0; fIdx--) {
-          const fl = flames[fIdx];
-          fl.life += dt;
-          if (fl.life >= fl.maxLife) {
-            flames.splice(fIdx, 1);
-            continue;
-          }
-          const fp = fl.life / fl.maxLife;
-          fl.x += (fl.vx + Math.sin(fl.life * 13.0 + fl.curl) * 44) * dt;
-          fl.y += fl.vy * dt;
-          const shrink = 1.0 - fp * 0.55;
-          const fw = fl.w * shrink;
-          const fh = fl.h * (0.85 + fp * 0.55);
-          bCtx.globalAlpha = Math.sin(Math.min(1, fp * 1.15) * Math.PI) * (fl.isCore ? 0.92 : 0.78);
-          bCtx.drawImage(fl.isCore ? flameCoreTex : flameTongueTex, fl.x - fw * 0.5, fl.y - fh * 0.72, fw, fh);
-        }
-
-        // 4. Draw streaking flying sparks
-        for (let k = sparks.length - 1; k >= 0; k--) {
-          const sp = sparks[k];
-          sp.life += dt;
-          if (sp.life >= sp.maxLife) {
-            sparks.splice(k, 1);
-            continue;
-          }
-          sp.px = sp.x;
-          sp.py = sp.y;
-          sp.vx += (Math.random() - 0.5) * 240 * dt;
-          sp.vy += 45 * dt;
-          sp.x += sp.vx * dt;
-          sp.y += sp.vy * dt;
-          const alpha = 1 - sp.life / sp.maxLife;
-          bCtx.strokeStyle = `rgba(255, ${Math.round(145 + alpha * 100)}, 40, ${alpha.toFixed(2)})`;
-          bCtx.lineWidth = sp.size;
-          bCtx.beginPath();
-          bCtx.moveTo(sp.px, sp.py);
-          bCtx.lineTo(sp.x, sp.y);
-          bCtx.stroke();
-        }
-        bCtx.restore();
-
-        // 5. Draw realistic fluttering falling ash flakes ("rakh bankar niche girna")
-        for (let p = ashParticles.length - 1; p >= 0; p--) {
-          const pt = ashParticles[p];
-          pt.life += dt;
-          if (pt.life >= pt.maxLife || pt.y > ch + 14) {
-            ashParticles.splice(p, 1);
-            continue;
-          }
-          pt.vy += 155 * dt;
-          pt.vx += Math.sin(pt.life * 6.5 + pt.flutter) * 34 * dt;
-          pt.vx *= 0.982;
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          pt.rot += pt.vrot * dt;
-          pt.heat = Math.max(0, pt.heat - dt * 1.9);
-
-          const fadeAlpha = clamp(1 - pt.life / pt.maxLife, 0, 1);
-          const tumbleX = 0.45 + 0.55 * Math.abs(Math.cos(pt.life * 7.0 + pt.flutter));
-          bCtx.save();
-          bCtx.translate(pt.x, pt.y);
-          bCtx.rotate(pt.rot);
-          bCtx.scale(tumbleX, 1);
-          if (pt.heat > 0.22) {
-            const gVal = Math.round(75 + pt.heat * 145);
-            bCtx.fillStyle = `rgba(255, ${gVal}, 24, ${(fadeAlpha * 0.95).toFixed(2)})`;
-          } else {
-            const s = pt.shade;
-            bCtx.fillStyle = `rgba(${s}, ${Math.max(0, s - 6)}, ${Math.max(0, s - 10)}, ${(fadeAlpha * 0.92).toFixed(2)})`;
-          }
-          if (pt.isFlake) {
-            bCtx.beginPath();
-            bCtx.moveTo(-pt.size * 0.7, -pt.size * 0.25);
-            bCtx.lineTo(pt.size * 0.4, -pt.size * 0.55);
-            bCtx.lineTo(pt.size * 0.75, pt.size * 0.25);
-            bCtx.lineTo(-pt.size * 0.35, pt.size * 0.5);
-            bCtx.closePath();
-            bCtx.fill();
-          } else {
-            bCtx.beginPath();
-            bCtx.arc(0, 0, pt.size * 0.55, 0, Math.PI * 2);
-            bCtx.fill();
-          }
-          bCtx.restore();
-        }
-
-        if (t < 1 || flames.length > 0 || smokes.length > 0 || sparks.length > 0 || ashParticles.length > 0) {
-          burnRaf = window.requestAnimationFrame(stepBurn);
-        } else {
-          resetToIdle();
-        }
-      };
-
-      burnRaf = window.requestAnimationFrame(stepBurn);
+        },
+        onComplete: resetToIdle,
+      });
     };
 
     const activateVrSequence = () => {
@@ -1503,10 +1560,129 @@
     });
   }
 
+  function setupToolLogosFireVfx() {
+    const badges = Array.from(document.querySelectorAll('.tool-badge'));
+    if (!badges.length) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    badges.forEach((badge) => {
+      const img = badge.querySelector('.tool-img');
+      const wrap = badge.querySelector('.tool-icon-wrap');
+      const canvas = badge.querySelector('.tool-burn-canvas');
+      if (!img || !wrap || !canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      let state = 'idle'; // 'idle' | 'burning'
+      let sampler = null;
+      let rafId = 0;
+      let restoreClearTimer = 0;
+
+      badge.dataset.toolState = state;
+
+      const ensureSampler = () => {
+        if (!sampler) {
+          sampler = createBurnSampler(img, { sampleWidth: 112, fadeBottom: false });
+        }
+        return sampler;
+      };
+
+      if (img.complete && img.naturalWidth > 0) {
+        ensureSampler();
+      } else {
+        img.addEventListener('load', ensureSampler, { once: true });
+      }
+
+      const finishBurn = () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        if (restoreClearTimer) window.clearTimeout(restoreClearTimer);
+        state = 'idle';
+        badge.dataset.toolState = state;
+        badge.classList.remove('is-tool-burning');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        restoreClearTimer = window.setTimeout(() => {
+          badge.classList.remove('is-tool-restoring');
+          restoreClearTimer = 0;
+        }, 720);
+      };
+
+      const igniteTool = () => {
+        if (state !== 'idle') return;
+        const activeSampler = ensureSampler();
+        if (reducedMotion || !ctx || !activeSampler) {
+          badge.classList.add('is-tool-restoring');
+          if (restoreClearTimer) window.clearTimeout(restoreClearTimer);
+          restoreClearTimer = window.setTimeout(() => {
+            badge.classList.remove('is-tool-restoring');
+            restoreClearTimer = 0;
+          }, 520);
+          return;
+        }
+
+        const boxW = wrap.offsetWidth || 82;
+        const boxH = wrap.offsetHeight || 82;
+        const cw = Math.max(120, Math.round(canvas.offsetWidth || boxW + 136));
+        const ch = Math.max(160, Math.round(canvas.offsetHeight || boxH + 230));
+        const imgAspect = activeSampler.sw / activeSampler.sh;
+        const boxAspect = boxW / boxH;
+        let drawW = boxW;
+        let drawH = boxH;
+        if (imgAspect > boxAspect) {
+          drawH = boxW / imgAspect;
+        } else {
+          drawW = boxH * imgAspect;
+        }
+        const drawX = (wrap.offsetLeft - canvas.offsetLeft) + (boxW - drawW) * 0.5;
+        const drawY = (wrap.offsetTop - canvas.offsetTop) + (boxH - drawH) * 0.5;
+
+        if (restoreClearTimer) {
+          window.clearTimeout(restoreClearTimer);
+          restoreClearTimer = 0;
+        }
+
+        state = 'burning';
+        badge.dataset.toolState = state;
+        badge.classList.remove('is-tool-restoring');
+        badge.classList.add('is-tool-burning');
+
+        rafId = runBurnToAshAnimation({
+          canvas,
+          ctx,
+          sampler: activeSampler,
+          cw,
+          ch,
+          drawX,
+          drawY,
+          drawW,
+          drawH,
+          durationMs: 1280,
+          scaleFactor: clamp(drawH / 165, 0.42, 0.72),
+          isActive: () => state === 'burning',
+          onRaf: (id) => { rafId = id; },
+          onRestoreReady: () => {
+            badge.classList.add('is-tool-restoring');
+          },
+          onComplete: finishBurn,
+        });
+      };
+
+      badge.addEventListener('mouseenter', igniteTool);
+      badge.addEventListener('click', igniteTool);
+      badge.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && state === 'idle') {
+          e.preventDefault();
+          igniteTool();
+        }
+      });
+    });
+  }
+
   function init() {
     populateTracksAndProjects();
     setupHeroAndShowcase();
     setupHeroBurnVfx();
+    setupToolLogosFireVfx();
     setupInteractions();
     setupScrollRevealAndTilt();
   }

@@ -220,88 +220,57 @@
           <div class="tools-strip" aria-label="Editing and design software">
             <span class="tools-caption">Production Suite</span>
             <div class="tools-row">
-              <div class="tool-badge" data-tool="ps" style="--tool-delay: 0s;" title="Adobe Photoshop">
-                <div class="tool-icon-wrap">
-                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="bg-ps" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#052E52"/>
-                        <stop offset="100%" stop-color="#001629"/>
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-ps)"/>
-                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(49,168,255,0.28)" stroke-width="1.5"/>
-                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#31A8FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1.2">Ps</text>
-                  </svg>
+              <div class="tool-badge" data-tool="ps" data-tool-state="idle" tabindex="0" style="--tool-delay: 0s;" title="Adobe Photoshop — Hover to ignite">
+                <div class="tool-stage">
+                  <div class="tool-ember-aura" aria-hidden="true"></div>
+                  <div class="tool-icon-wrap">
+                    <img src="./logos/tool_ps.png" alt="Adobe Photoshop" class="tool-img" width="82" height="82" />
+                  </div>
+                  <canvas class="tool-burn-canvas" aria-hidden="true"></canvas>
                 </div>
                 <span class="tool-name">Photoshop</span>
               </div>
 
-              <div class="tool-badge" data-tool="pr" style="--tool-delay: 0.3s;" title="Adobe Premiere Pro">
-                <div class="tool-icon-wrap">
-                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="bg-pr" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#0B0B6E"/>
-                        <stop offset="100%" stop-color="#000046"/>
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-pr)"/>
-                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(153,153,255,0.28)" stroke-width="1.5"/>
-                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#9999FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1">Pr</text>
-                  </svg>
+              <div class="tool-badge" data-tool="pr" data-tool-state="idle" tabindex="0" style="--tool-delay: 0.28s;" title="Adobe Premiere Pro — Hover to ignite">
+                <div class="tool-stage">
+                  <div class="tool-ember-aura" aria-hidden="true"></div>
+                  <div class="tool-icon-wrap">
+                    <img src="./logos/tool_pr.png" alt="Adobe Premiere Pro" class="tool-img" width="82" height="82" />
+                  </div>
+                  <canvas class="tool-burn-canvas" aria-hidden="true"></canvas>
                 </div>
                 <span class="tool-name">Premiere Pro</span>
               </div>
 
-              <div class="tool-badge" data-tool="ae" style="--tool-delay: 0.6s;" title="Adobe After Effects">
-                <div class="tool-icon-wrap">
-                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="bg-ae" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#0B0B6E"/>
-                        <stop offset="100%" stop-color="#000046"/>
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-ae)"/>
-                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(153,153,255,0.28)" stroke-width="1.5"/>
-                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#9999FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="28" letter-spacing="-1.2">Ae</text>
-                  </svg>
+              <div class="tool-badge" data-tool="ae" data-tool-state="idle" tabindex="0" style="--tool-delay: 0.56s;" title="Adobe After Effects — Hover to ignite">
+                <div class="tool-stage">
+                  <div class="tool-ember-aura" aria-hidden="true"></div>
+                  <div class="tool-icon-wrap">
+                    <img src="./logos/tool_ae.png" alt="Adobe After Effects" class="tool-img" width="82" height="82" />
+                  </div>
+                  <canvas class="tool-burn-canvas" aria-hidden="true"></canvas>
                 </div>
                 <span class="tool-name">After Effects</span>
               </div>
 
-              <div class="tool-badge" data-tool="lr" style="--tool-delay: 0.9s;" title="Adobe Lightroom">
-                <div class="tool-icon-wrap">
-                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="bg-lr" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#052E52"/>
-                        <stop offset="100%" stop-color="#001629"/>
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-lr)"/>
-                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(49,168,255,0.28)" stroke-width="1.5"/>
-                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#31A8FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1">Lr</text>
-                  </svg>
+              <div class="tool-badge" data-tool="lr" data-tool-state="idle" tabindex="0" style="--tool-delay: 0.84s;" title="Adobe Lightroom — Hover to ignite">
+                <div class="tool-stage">
+                  <div class="tool-ember-aura" aria-hidden="true"></div>
+                  <div class="tool-icon-wrap">
+                    <img src="./logos/tool_lr.png" alt="Adobe Lightroom" class="tool-img" width="82" height="82" />
+                  </div>
+                  <canvas class="tool-burn-canvas" aria-hidden="true"></canvas>
                 </div>
                 <span class="tool-name">Lightroom</span>
               </div>
 
-              <div class="tool-badge" data-tool="capcut" style="--tool-delay: 1.2s;" title="CapCut">
-                <div class="tool-icon-wrap">
-                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="bg-cc" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#FFFFFF"/>
-                        <stop offset="100%" stop-color="#E7ECF2"/>
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-cc)"/>
-                    <path d="M17.5 21H26.5L47.5 35V40C47.5 41.7 46.2 43 44.5 43H38L16.5 28" fill="none" stroke="#0C0D12" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M16.5 36L38 21H44.5C46.2 21 47.5 22.3 47.5 24V29L26.5 43H17.5C15.8 43 14.5 41.7 14.5 40V24C14.5 22.3 15.8 21 17.5 21Z" fill="none" stroke="#0C0D12" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="28" y1="32" x2="36" y2="32" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                  </svg>
+              <div class="tool-badge" data-tool="capcut" data-tool-state="idle" tabindex="0" style="--tool-delay: 1.12s;" title="CapCut — Hover to ignite">
+                <div class="tool-stage">
+                  <div class="tool-ember-aura" aria-hidden="true"></div>
+                  <div class="tool-icon-wrap">
+                    <img src="./logos/tool_capcut.png" alt="CapCut" class="tool-img" width="82" height="82" />
+                  </div>
+                  <canvas class="tool-burn-canvas" aria-hidden="true"></canvas>
                 </div>
                 <span class="tool-name">CapCut</span>
               </div>
