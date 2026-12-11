@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0402" />
+    <title>Deepak Suryavanshi — Video Editing &amp; Creative Design</title>
+    <link
+      rel="preload"
+      as="image"
+      href="./hero/deepak-studio-base.png"
+      type="image/png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./hero/deepak-vr-hero.png"
+      type="image/png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./portfolio_video_frames_webp_90/frame_0001.webp"
+      type="image/webp"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body id="top">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <!-- Sticky Top Navigation -->
+    <header class="site-nav" id="site-nav">
+      <div class="nav-inner">
+        <a href="#top" class="brand-logo" aria-label="Deepak home">
+          <span class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="brand-wordmark">Deepak</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#about-section" class="nav-link"><span class="roll"><span>About</span><span>About</span></span></a>
+          <a href="#services" class="nav-link"><span class="roll"><span>Services</span><span>Services</span></span></a>
+          <a href="#portfolio-section" class="nav-link"><span class="roll"><span>Work</span><span>Work</span></span></a>
+          <a href="#pricing" class="nav-link"><span class="roll"><span>Pricing</span><span>Pricing</span></span></a>
+          <a href="#contact" class="nav-link"><span class="roll"><span>Contact</span><span>Contact</span></span></a>
+        </nav>
+
+        <a href="#contact" class="btn-grad nav-cta">
+          <span class="roll"><span>Try Demo</span><span>Try Demo</span></span>
+        </a>
+
+        <button type="button" class="nav-burger" id="nav-burger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-drawer" hidden>
+        <a href="#about-section">About</a>
+        <a href="#services">Services</a>
+        <a href="#portfolio-section">Work</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+        <a href="#contact" class="btn-grad">Try Demo</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- 01. HERO: Volumetric Diagonal Red Light Beams + 360-Frame Scroll Animation + VR Portrait -->
+      <section class="hero-section" id="hero">
+        <canvas id="beam-canvas" class="beam-canvas" aria-hidden="true"></canvas>
+        <canvas id="hero-video-canvas" class="hero-video-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              <span class="hero-h1-sans">Deepak Suryavanshi</span>
+              <span class="hero-h1-serif">Drives Real Results</span>
+            </h1>
+            <p class="hero-sub">
+              Helping creators, brands, and businesses turn raw footage and bold visuals into
+              high-performing content that captures attention and drives measurable growth.
+            </p>
+            <div class="hero-ctas">
+              <a href="#contact" class="btn-grad">
+                <span class="roll"><span>Get In Touch</span><span>Get In Touch</span></span>
+              </a>
+              <a href="#portfolio-section" class="btn-outline">
+                <span class="roll"><span>View Work</span><span>View Work</span></span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual" id="hero-visual">
+            <div class="hero-halo-glow" aria-hidden="true"></div>
+            <div class="hero-light-ring" aria-hidden="true"></div>
+            <div class="hero-light-ring hero-light-ring--inner" aria-hidden="true"></div>
+            <div class="hero-portrait-stage" id="hero-portrait-stage" tabindex="0" aria-label="Interactive Deepak Suryavanshi portrait">
+              <img
+                id="hero-img-base"
+                src="./hero/deepak-studio-base.png"
+                alt="Deepak Suryavanshi studio portrait"
+                class="hero-portrait-img hero-portrait-base"
+              />
+              <img
+                id="hero-img-vr"
+                src="./hero/deepak-vr-hero.png"
+                alt="Deepak Suryavanshi in futuristic orange VR headset"
+                class="hero-portrait-img hero-portrait-vr"
+              />
+              <canvas id="hero-burn-canvas" class="hero-burn-canvas" aria-hidden="true"></canvas>
+              <div class="hero-portrait-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="hero-floor-glow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. DUAL-ROW SHOWCASE MARQUEE (Row 1: Graphic Design Posters | Row 2: Video Reels) -->
+      <section class="marquee-section" aria-label="Graphic design and video showcase marquee">
+        <div class="marquee-mask">
+          <div class="marquee-track" id="design-marquee-track"></div>
+        </div>
+        <div class="marquee-mask marquee-row-two">
+          <div class="marquee-track marquee-track-reverse" id="video-marquee-track"></div>
+        </div>
+      </section>
+
+      <!-- 03. TRUSTED BY COMPANIES & CLIENTS -->
+      <section class="trusted-section">
+        <div class="container">
+          <p class="trusted-heading">Trusted by These Companies and Clients</p>
+          <div class="trusted-row">
+            <div class="trusted-logo-card trusted-logo-card--light" style="--logo-delay: 0s;">
+              <img src="./logos/logo_tss.png" alt="TSS — The Star Solution" loading="lazy" />
+            </div>
+            <div class="trusted-logo-card trusted-logo-card--light" style="--logo-delay: 0.3s;">
+              <img src="./logos/logo_jeev_organo.png" alt="Jeev Organo India" loading="lazy" />
+            </div>
+            <div class="trusted-logo-card trusted-logo-card--light trusted-logo-card--wide" style="--logo-delay: 0.6s;">
+              <img src="./logos/logo_softcrayons.png" alt="Softcrayons" loading="lazy" />
+            </div>
+            <div class="trusted-logo-card trusted-logo-card--rinectar" style="--logo-delay: 0.9s;">
+              <img src="./logos/logo_rinectar.png" alt="Rinectar — The Institute of Multimedia" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. SHOWCASE & ANIMATED STATS (#about-section) -->
+      <section class="showcase-section dot-backdrop" id="about-section">
+        <div class="radial-red-pool left-pool" aria-hidden="true"></div>
+        <div class="container">
+          <div class="split-header">
+            <h2 class="sec-h2">
+              Powerful Video Content<br />
+              That Drives Results
+            </h2>
+            <p class="sec-lead">
+              We create engaging video edits, 3D motion graphics, and high-converting visuals
+              that increase retention, boost engagement, and help brands grow faster.
+            </p>
+          </div>
+
+          <!-- Interactive Showcase Video Reel -->
+          <div class="showcase-frame" id="showcase-frame">
+            <video
+              id="showcase-video"
+              class="showcase-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              aria-label="Deepak Suryavanshi showcase reel"
+            >
+              <source src="./showcase/udta_teer.mp4" type="video/mp4" />
+            </video>
+            <div class="showcase-overlay" aria-hidden="true"></div>
+            <div class="showcase-controls">
+              <button type="button" class="showcase-play" id="showcase-play-btn" aria-label="Play or pause showcase video">❚❚</button>
+              <div class="showcase-scrub" id="showcase-scrub" role="slider" tabindex="0" aria-label="Video timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="showcase-scrub-fill" id="showcase-scrub-fill"></span>
+              </div>
+              <button type="button" class="showcase-mute" id="showcase-mute-btn" aria-label="Unmute showcase video">🔇</button>
+              <span class="showcase-badge" id="showcase-tc">00:00 / 00:06</span>
+            </div>
+          </div>
+
+          <!-- 4-Column Animated Count-Up Stats -->
+          <div class="stats-grid" id="stats-grid">
+            <article class="stat-card">
+              <strong class="stat-num" data-count="15" data-suffix="K+">0K+</strong>
+              <span class="stat-label">Views Generated</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-num" data-count="200" data-suffix="+">0+</strong>
+              <span class="stat-label">Graphics &amp; Videos Edited</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-num" data-count="10" data-suffix="+">0+</strong>
+              <span class="stat-label">Happy Clients</span>
+            </article>
+            <article class="stat-card">
+              <strong class="stat-num" data-count="98" data-suffix="%">0%</strong>
+              <span class="stat-label">Client Satisfaction</span>
+            </article>
+          </div>
+
+          <!-- Core Software Suite Logos -->
+          <div class="tools-strip" aria-label="Editing and design software">
+            <span class="tools-caption">Production Suite</span>
+            <div class="tools-row">
+              <div class="tool-badge" data-tool="ps" style="--tool-delay: 0s;" title="Adobe Photoshop">
+                <div class="tool-icon-wrap">
+                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="bg-ps" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#052E52"/>
+                        <stop offset="100%" stop-color="#001629"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-ps)"/>
+                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(49,168,255,0.28)" stroke-width="1.5"/>
+                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#31A8FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1.2">Ps</text>
+                  </svg>
+                </div>
+                <span class="tool-name">Photoshop</span>
+              </div>
+
+              <div class="tool-badge" data-tool="pr" style="--tool-delay: 0.3s;" title="Adobe Premiere Pro">
+                <div class="tool-icon-wrap">
+                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="bg-pr" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0B0B6E"/>
+                        <stop offset="100%" stop-color="#000046"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-pr)"/>
+                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(153,153,255,0.28)" stroke-width="1.5"/>
+                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#9999FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1">Pr</text>
+                  </svg>
+                </div>
+                <span class="tool-name">Premiere Pro</span>
+              </div>
+
+              <div class="tool-badge" data-tool="ae" style="--tool-delay: 0.6s;" title="Adobe After Effects">
+                <div class="tool-icon-wrap">
+                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="bg-ae" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0B0B6E"/>
+                        <stop offset="100%" stop-color="#000046"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-ae)"/>
+                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(153,153,255,0.28)" stroke-width="1.5"/>
+                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#9999FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="28" letter-spacing="-1.2">Ae</text>
+                  </svg>
+                </div>
+                <span class="tool-name">After Effects</span>
+              </div>
+
+              <div class="tool-badge" data-tool="lr" style="--tool-delay: 0.9s;" title="Adobe Lightroom">
+                <div class="tool-icon-wrap">
+                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="bg-lr" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#052E52"/>
+                        <stop offset="100%" stop-color="#001629"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-lr)"/>
+                    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(49,168,255,0.28)" stroke-width="1.5"/>
+                    <text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#31A8FF" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="29" letter-spacing="-1">Lr</text>
+                  </svg>
+                </div>
+                <span class="tool-name">Lightroom</span>
+              </div>
+
+              <div class="tool-badge" data-tool="capcut" style="--tool-delay: 1.2s;" title="CapCut">
+                <div class="tool-icon-wrap">
+                  <svg viewBox="0 0 64 64" class="tool-svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="bg-cc" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="100%" stop-color="#E7ECF2"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg-cc)"/>
+                    <path d="M17.5 21H26.5L47.5 35V40C47.5 41.7 46.2 43 44.5 43H38L16.5 28" fill="none" stroke="#0C0D12" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16.5 36L38 21H44.5C46.2 21 47.5 22.3 47.5 24V29L26.5 43H17.5C15.8 43 14.5 41.7 14.5 40V24C14.5 22.3 15.8 21 17.5 21Z" fill="none" stroke="#0C0D12" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="28" y1="32" x2="36" y2="32" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="tool-name">CapCut</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. EDITING SERVICES (#services) -->
+      <section class="services-section dot-backdrop" id="services">
+        <div class="radial-red-pool right-pool" aria-hidden="true"></div>
+        <div class="container">
+          <div class="center-header">
+            <h2 class="sec-h2">
+              <span class="accent-orange">Editing &amp; Design Services</span><br />
+              That Drive Results
+            </h2>
+            <p class="sec-lead center-lead">
+              Delivering professional video editing and graphic design crafted to boost
+              engagement, retention, and brand growth.
+            </p>
+          </div>
+
+          <div class="services-grid">
+            <article class="dark-card service-card">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="5" width="20" height="14" rx="3" />
+                  <path d="M10 9l5 3-5 3V9z" />
+                </svg>
+              </span>
+              <h3 class="card-h4">Long-Form Video Editing</h3>
+              <p class="card-copy">
+                YouTube videos, documentaries, podcasts, and storytelling edits paced for maximum audience retention.
+              </p>
+            </article>
+
+            <article class="dark-card service-card">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                  <path d="M10 9l5 3-5 3V9z" />
+                </svg>
+              </span>
+              <h3 class="card-h4">Short-Form Content Editing</h3>
+              <p class="card-copy">
+                Transform raw footage into high-energy reels, shorts, and kinetic clips optimized for every platform.
+              </p>
+            </article>
+
+            <article class="dark-card service-card">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+              </span>
+              <h3 class="card-h4">Commercial &amp; Ad Creatives</h3>
+              <p class="card-copy">
+                High-converting video advertisements, brand key art, and campaign posters built to attract customers.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. WHY CHOOSE DEEPAK (COMPARISON) -->
+      <section class="comparison-section dot-backdrop">
+        <div class="radial-red-pool center-pool" aria-hidden="true"></div>
+        <div class="container">
+          <div class="center-header">
+            <h2 class="sec-h2">Why Choose Deepak</h2>
+            <p class="sec-lead center-lead">
+              Combining creative direction, precision editing, and fast turnaround to deliver
+              visuals that engage audiences and drive meaningful growth.
+            </p>
+          </div>
+
+          <div class="compare-grid">
+            <article class="dark-card compare-card">
+              <h3 class="compare-title">Others</h3>
+              <ul class="compare-list muted-list">
+                <li><span class="cmp-icon" aria-hidden="true">&times;</span>Slow project delivery</li>
+                <li><span class="cmp-icon" aria-hidden="true">&times;</span>Generic editing styles</li>
+                <li><span class="cmp-icon" aria-hidden="true">&times;</span>Limited communication</li>
+                <li><span class="cmp-icon" aria-hidden="true">&times;</span>Hidden revision fees</li>
+                <li><span class="cmp-icon" aria-hidden="true">&times;</span>Inconsistent video &amp; design quality</li>
+              </ul>
+            </article>
+
+            <article class="dark-card compare-card compare-highlight">
+              <h3 class="compare-title accent-orange">Deepak Suryavanshi</h3>
+              <ul class="compare-list">
+                <li><span class="cmp-icon check" aria-hidden="true">&#10003;</span>Fast turnaround times</li>
+                <li><span class="cmp-icon check" aria-hidden="true">&#10003;</span>Custom editing &amp; design for every project</li>
+                <li><span class="cmp-icon check" aria-hidden="true">&#10003;</span>Clear and proactive communication</li>
+                <li><span class="cmp-icon check" aria-hidden="true">&#10003;</span>Transparent revision workflow</li>
+                <li><span class="cmp-icon check" aria-hidden="true">&#10003;</span>Consistent premium-quality visuals</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08. TESTIMONIAL CAROUSEL & METRICS CARD (Conic Perimeter Glow) -->
+      <section class="testimonial-section" id="testimonials">
+        <div class="container">
+          <div class="conic-glow-wrap">
+            <div class="conic-glow-card">
+              <img
+                src="./portfolio_video_frames_webp_90/frame_0001.webp"
+                alt="Client avatar"
+                class="testi-avatar"
+                loading="lazy"
+              />
+              <div class="testi-stars" aria-label="5 out of 5 stars">
+                <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span>
+              </div>
+              <blockquote class="testi-quote" id="testi-quote">
+                "Deepak transformed our content, boosting engagement, views, and audience retention."
+              </blockquote>
+              <div class="testi-dots" role="tablist" aria-label="Testimonial slides">
+                <button type="button" class="testi-dot is-active" data-slide="0" aria-label="Slide 1"></button>
+                <button type="button" class="testi-dot" data-slide="1" aria-label="Slide 2"></button>
+                <button type="button" class="testi-dot" data-slide="2" aria-label="Slide 3"></button>
+              </div>
+
+              <div class="testi-divider" aria-hidden="true"></div>
+
+              <div class="testi-metrics">
+                <div class="tm-item">
+                  <strong>10+</strong>
+                  <span>Happy Clients</span>
+                </div>
+                <div class="tm-vline" aria-hidden="true"></div>
+                <div class="tm-item">
+                  <strong>200+</strong>
+                  <span>Graphics &amp; Videos Edited</span>
+                </div>
+                <div class="tm-vline" aria-hidden="true"></div>
+                <div class="tm-item">
+                  <strong>15K+</strong>
+                  <span>Views Generated</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09. FEATURED VIDEO PROJECTS (#portfolio-section) -->
+      <section class="projects-section dot-backdrop" id="portfolio-section">
+        <div class="radial-red-pool right-pool" aria-hidden="true"></div>
+        <div class="container">
+          <div class="center-header">
+            <h2 class="sec-h2">
+              Featured Video Projects<br />
+              Explore Latest Creative Work
+            </h2>
+            <p class="sec-lead center-lead">
+              Showcasing high-performing edited reels and visual storytelling crafted to
+              engage audiences and deliver results.
+            </p>
+          </div>
+
+          <div class="projects-grid" id="projects-grid"></div>
+        </div>
+      </section>
+
+      <!-- 10. PRICING SECTION -->
+      <section class="pricing-section dot-backdrop" id="pricing">
+        <div class="container">
+          <div class="center-header">
+            <h2 class="sec-h2">Creative Packages For Your Brand</h2>
+            <p class="sec-lead center-lead">
+              Choose the right graphic design, video editing, or full social media handling package
+              for your monthly content growth.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="dark-card pricing-card">
+              <div class="price-head">
+                <span class="plan-name">01 · Starter</span>
+                <p class="plan-cost"><strong>Starter</strong><span>/ Only Graphic Designing</span></p>
+                <p class="plan-desc">Only Graphic Designing package for consistent monthly brand visuals.</p>
+              </div>
+              <div class="plan-divider"></div>
+              <div class="plan-body">
+                <p class="included-label">What's Included</p>
+                <ul class="plan-list">
+                  <li><span class="chk">&#10003;</span>15 Graphics Per Month</li>
+                  <li><span class="chk">&#10003;</span>Static Posts</li>
+                  <li><span class="chk">&#10003;</span>Carousel Designs</li>
+                  <li><span class="chk">&#10003;</span>Meme Creatives</li>
+                  <li><span class="chk">&#10003;</span>Story Posts</li>
+                </ul>
+              </div>
+              <a href="#contact" class="btn-outline plan-btn">
+                <span class="roll"><span>Get Quote</span><span>Get Quote</span></span>
+              </a>
+            </article>
+
+            <article class="dark-card pricing-card pricing-featured">
+              <div class="price-head">
+                <span class="plan-name">02 · Most Popular</span>
+                <p class="plan-cost"><strong>Combo Plan</strong><span>/ Graphic + Video</span></p>
+                <p class="plan-desc">Graphic Cum Video Editing for creators &amp; fast-growing brands.</p>
+              </div>
+              <div class="plan-divider"></div>
+              <div class="plan-body">
+                <p class="included-label">What's Included</p>
+                <ul class="plan-list">
+                  <li><span class="chk">&#10003;</span>20 Graphics Per Month</li>
+                  <li><span class="chk">&#10003;</span>Video Editing (With Duration)</li>
+                  <li><span class="chk">&#10003;</span>Custom &amp; WhatsApp Support</li>
+                  <li><span class="chk">&#10003;</span>Changes &amp; Revisions Included</li>
+                </ul>
+              </div>
+              <a
+                href="https://wa.me/919871668157?text=Hi%20Deepak%2C%20I%20am%20interested%20in%20the%20Graphic%20Cum%20Video%20Editing%20package."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline plan-btn featured-btn"
+              >
+                <span class="roll"><span>WhatsApp for Quote</span><span>WhatsApp for Quote</span></span>
+              </a>
+            </article>
+
+            <article class="dark-card pricing-card">
+              <div class="price-head">
+                <span class="plan-name">03 · Full Suite</span>
+                <p class="plan-cost"><strong>All-In-One</strong><span>/ Social Media</span></p>
+                <p class="plan-desc">Graphic Cum Video Editing with complete Social Media Handling.</p>
+              </div>
+              <div class="plan-divider"></div>
+              <div class="plan-body">
+                <p class="included-label">What's Included</p>
+                <ul class="plan-list">
+                  <li><span class="chk">&#10003;</span>Includes Full Starter Package</li>
+                  <li><span class="chk">&#10003;</span>Graphic Designing &amp; Video Editing</li>
+                  <li><span class="chk">&#10003;</span>Complete Social Media Handling</li>
+                  <li><span class="chk">&#10003;</span>Custom &amp; WhatsApp Support</li>
+                </ul>
+              </div>
+              <a
+                href="https://wa.me/919871668157?text=Hi%20Deepak%2C%20I%20am%20interested%20in%20the%20Graphic%2C%20Video%20Editing%20%26%20Social%20Media%20Handling%20package."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline plan-btn"
+              >
+                <span class="roll"><span>Contact Us</span><span>Contact Us</span></span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. FAQ ACCORDION -->
+      <section class="faq-section dot-backdrop" id="faq">
+        <div class="container">
+          <div class="center-header">
+            <h2 class="sec-h2">Frequently Asked Questions</h2>
+            <p class="sec-lead center-lead">
+              Find answers to common questions about our video editing &amp; design services,
+              process, pricing, and delivery timelines.
+            </p>
+          </div>
+
+          <div class="faq-list" id="faq-list">
+            <div class="faq-item is-open">
+              <button type="button" class="faq-q" aria-expanded="true">
+                <span>How long does video editing take?</span>
+                <span class="faq-plus" aria-hidden="true">−</span>
+              </button>
+              <div class="faq-a">
+                <p>Most projects are delivered within 24–72 hours depending on project complexity and specific requirements.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
+                <span>Do you offer revisions?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-a" hidden>
+                <p>Yes, all packages include revisions to ensure your videos and designs meet expectations perfectly.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
+                <span>What types of videos and designs do you create?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-a" hidden>
+                <p>We edit YouTube videos, podcasts, commercials, social media reels, and craft ad creatives, thumbnails, and brand visuals.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
+                <span>Can you create short-form content?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-a" hidden>
+                <p>Yes, we transform long-form footage into engaging reels, shorts, and social clips with dynamic captions and motion.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false">
+                <span>How do I send my footage?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-a" hidden>
+                <p>Upload your files securely using Google Drive, Dropbox, or Frame.io links for fast project kickoff.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. FINAL CTA BANNER -->
+      <section class="cta-banner-section">
+        <div class="container">
+          <div class="cta-banner-card">
+            <h2 class="sec-h2">
+              Ready To Elevate<br />
+              Your Video Content?
+            </h2>
+            <p class="sec-lead center-lead">
+              Transform your raw footage into engaging videos that captivate audiences and drive results.
+            </p>
+            <a href="#contact" class="btn-grad">
+              <span class="roll"><span>Get In Touch</span><span>Get In Touch</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. COLLABORATION CONTACT SECTION -->
+      <section class="contact-section" id="contact">
+        <div class="container contact-container">
+          <div class="center-header">
+            <h2 class="sec-h2">Let’s Start a Collaboration</h2>
+          </div>
+
+          <form class="contact-card" id="contact-form" onsubmit="return false;">
+            <div class="contact-row-2">
+              <label class="c-field">
+                <span>Name</span>
+                <input type="text" id="c-name" placeholder="Your full name" />
+              </label>
+              <label class="c-field">
+                <span>Phone/Email</span>
+                <input type="text" id="c-contact" placeholder="Phone number or email address" />
+              </label>
+            </div>
+
+            <label class="c-field">
+              <span>Select a package / service</span>
+              <select id="c-service">
+                <option value="Starter (Only Graphic Designing)">Starter — Only Graphic Designing</option>
+                <option value="Graphic Cum Video Editing">Graphic Cum Video Editing</option>
+                <option value="Graphic & Video Editing + Social Media Handling">Graphic &amp; Video Editing + Social Media Handling</option>
+                <option value="Custom Video Editing Project">Custom Video Editing Project</option>
+              </select>
+            </label>
+
+            <label class="c-field">
+              <span>Type your message</span>
+              <textarea id="c-message" rows="4" placeholder="Tell us about your project and goals"></textarea>
+            </label>
+
+            <div class="contact-submit-row">
+              <button type="button" class="btn-grad" id="c-submit-btn">
+                <span class="roll"><span>Contact Us</span><span>Contact Us</span></span>
+              </button>
+              <a
+                href="https://wa.me/919871668157"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline"
+              >
+                <span class="roll"><span>WhatsApp: 9871668157</span><span>WhatsApp: 9871668157</span></span>
+              </a>
+              <span class="contact-status" id="c-status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="contact-info-strip">
+            <button type="button" class="ci-pill" data-copy="9871668157">
+              <strong>Call / WhatsApp</strong>
+              <span>+91 9871668157</span>
+            </button>
+            <button type="button" class="ci-pill" data-copy="hello@deepaksuryavanshi.com">
+              <strong>Email Us</strong>
+              <span>hello@deepaksuryavanshi.com</span>
+            </button>
+            <div class="ci-pill">
+              <strong>Location</strong>
+              <span>New Delhi · Worldwide / Remote</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 14. FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand-col">
+          <a href="#top" class="brand-logo">
+            <span class="brand-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span class="brand-wordmark">Deepak</span>
+          </a>
+          <p class="footer-tag">
+            Subscribe to receive editing tips, motion breakdowns, and the latest creative updates from Deepak Suryavanshi.
+          </p>
+          <nav class="footer-nav" aria-label="Footer Navigation">
+            <a href="#top">Home</a>
+            <a href="#services">Services</a>
+            <a href="#portfolio-section">Portfolio</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <div class="footer-socials">
+            <button type="button" class="soc-btn" data-copy="Deepak Suryavanshi (YouTube)" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 8.2a2.8 2.8 0 0 0-2-2C17.2 5.7 12 5.7 12 5.7s-5.2 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12c0 1.3.2 2.6.5 3.8a2.8 2.8 0 0 0 2 2c1.8.5 7 .5 7 .5s5.2 0 7-.5a2.8 2.8 0 0 0 2-2c.3-1.2.5-2.5.5-3.8 0-1.3-.2-2.6-.5-3.8ZM10 14.8V9.2l5 2.8-5 2.8Z"/></svg>
+            </button>
+            <button type="button" class="soc-btn" data-copy="@deepaksuryavanshi (Instagram)" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button type="button" class="soc-btn" data-copy="Deepak Suryavanshi (X)" aria-label="X">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 3h3l-6.6 7.5L22 21h-5.8l-4.5-6-5.2 6h-3l7-8L2 3h6l4.1 5.5L18.2 3Z"/></svg>
+            </button>
+            <button type="button" class="soc-btn" data-copy="in/deepaksuryavanshi" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-11 7H5v9h3v-9Zm-1.5-4.3a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM19 13.4c0-2.6-1.4-3.8-3.3-3.8-1.5 0-2.2.8-2.6 1.4V10h-3v9h3v-4.8c0-1.3.2-2.5 1.8-2.5 1.5 0 1.6 1.4 1.6 2.6V19h2.5v-5.6Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-news-col">
+          <h3 class="news-title">Get Video Editing Insights &amp; Updates</h3>
+          <form class="news-form" id="news-form" onsubmit="return false;">
+            <input type="email" id="news-email" placeholder="Email address" class="news-input" />
+            <button type="submit" class="btn-grad news-btn" id="news-submit">
+              <span class="roll"><span>Get Notified</span><span>Get Notified</span></span>
+            </button>
+          </form>
+          <p class="news-helper" id="news-helper">
+            Subscribe to receive editing tips, industry insights, and the latest updates from Deepak.
+          </p>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; 2026 Deepak Suryavanshi. All rights reserved.</p>
+        <p><a href="tel:+919871668157" class="footer-phone">+91 9871668157</a> · Video Editor &amp; Graphic Designer</p>
+      </div>
+    </footer>
+
+    <!-- Interactive Lightbox / 24fps Video Player Modal -->
+    <div class="modal-backdrop" id="vid-modal" hidden role="dialog" aria-modal="true" aria-labelledby="vm-title">
+      <div class="modal-panel">
+        <header class="vm-head">
+          <div>
+            <span class="vm-cat" id="vm-cat">VIDEO REEL</span>
+            <h3 id="vm-title">Project Showcase</h3>
+          </div>
+          <button type="button" class="vm-close" id="vm-close" aria-label="Close modal">&times;</button>
+        </header>
+        <div class="vm-media">
+          <img id="vm-img" src="./portfolio_video_frames_webp_90/frame_0001.webp" alt="Project preview" />
+          <video id="vm-video" controls playsinline preload="metadata" hidden></video>
+          <div class="vm-player" id="vm-player" hidden>
+            <button type="button" id="vm-play" class="vm-play-btn" aria-label="Play or pause">❚❚</button>
+            <div class="vm-track" id="vm-track"><span id="vm-fill"></span></div>
+            <span class="vm-tc" id="vm-tc">00:00 / 00:05</span>
+          </div>
+        </div>
+        <p class="vm-desc" id="vm-desc"></p>
+      </div>
+    </div>
+
+    <div class="toast-msg" id="toast-msg" hidden role="status" aria-live="polite"></div>
+
+    <script src="./scroll-animation.js" defer></script>
+  </body>
+</html>
