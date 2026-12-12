@@ -224,6 +224,14 @@
           c.cache.playing = false;
           c.el.classList.remove('is-video-playing');
         }
+        if (c.cache.pe !== 'none') {
+          c.cache.pe = 'none';
+          c.el.style.pointerEvents = 'none';
+        }
+        if (c.cache.vis !== 'hidden') {
+          c.cache.vis = 'hidden';
+          c.el.style.visibility = 'hidden';
+        }
       }
     };
 

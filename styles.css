@@ -511,9 +511,31 @@ body {
   aspect-ratio: 605 / 576;
   overflow: visible;
   cursor: pointer;
+  perspective: 1300px;
   transform-style: preserve-3d;
   transform: perspective(1000px) translate3d(var(--hx), calc(var(--hy) + var(--hfloat)), 0) rotateY(var(--hry)) rotateX(var(--hrx));
   will-change: transform;
+}
+
+.hero-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-flip-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.hero-flip-face--back {
+  transform: rotateY(180deg);
 }
 
 .hero-portrait-img {
@@ -523,87 +545,39 @@ body {
   height: 100%;
   display: block;
   object-fit: contain;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
-  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
   pointer-events: none;
 }
 
-.hero-portrait-base {
-  opacity: 1;
-  transform: scale(1);
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 38px rgba(222, 4, 0, 0.32));
+.hero-portrait-vr-front {
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 42px rgba(251, 69, 4, 0.45));
 }
 
-.hero-portrait-vr {
-  opacity: 0;
-  transform: scale(1.04);
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 46px rgba(251, 69, 4, 0.48));
+.hero-portrait-coat {
+  filter: drop-shadow(0 24px 50px rgba(0, 0, 0, 0.86)) drop-shadow(0 0 38px rgba(255, 138, 61, 0.36));
 }
 
-.hero-burn-canvas {
-  position: absolute;
-  left: -12%;
-  top: -18%;
-  width: 124%;
-  height: 148%;
-  z-index: 4;
-  opacity: 0;
-  pointer-events: none;
+.hero-visual.is-coat-flipped .hero-flip-card {
+  transform: rotateY(180deg) scale(1.03);
 }
 
-.hero-visual.is-vr-active .hero-portrait-base {
-  opacity: 0;
-  transform: scale(0.96);
+.hero-visual.is-coat-flipped .hero-halo-glow {
+  filter: blur(42px) brightness(1.26);
 }
 
-.hero-visual.is-vr-active .hero-portrait-vr {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.hero-visual.is-vr-active .hero-halo-glow {
-  filter: blur(42px) brightness(1.3);
-}
-
-.hero-visual.is-vr-active .hero-light-ring {
-  opacity: 0.96;
-  animation-duration: 5.5s;
-}
-
-.hero-visual.is-heating .hero-portrait-vr {
-  filter: drop-shadow(0 20px 54px rgba(251, 69, 4, 0.78)) drop-shadow(0 0 28px rgba(255, 200, 76, 0.52)) contrast(1.06) saturate(1.14);
-}
-
-.hero-visual.is-burning .hero-portrait-base {
-  opacity: 0;
-  transition: opacity 0.65s ease;
-}
-
-.hero-visual.is-burning .hero-portrait-vr {
-  opacity: 0;
-  transition: none;
-}
-
-.hero-visual.is-burning .hero-burn-canvas {
-  opacity: 1;
-}
-
-.hero-visual.is-base-restoring .hero-portrait-base {
-  opacity: 1;
-  transform: scale(1);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-visual.is-base-restoring .hero-burn-canvas {
-  opacity: 1;
+.hero-visual.is-coat-flipped .hero-light-ring {
+  opacity: 0.94;
+  animation-duration: 6s;
 }
 
 .hero-portrait-sheen {
   position: absolute;
-  inset: 0;
+  inset: -4%;
   z-index: 3;
   overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 32%, transparent 72%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 32%, transparent 72%);
   pointer-events: none;
 }
 
@@ -673,6 +647,11 @@ body.wheel-intro-locking .site-nav {
   transform: scale(1.03);
   pointer-events: none;
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.65s;
+}
+
+.hero-wheel-overlay:not(.is-active),
+.hero-wheel-overlay:not(.is-active) * {
+  pointer-events: none !important;
 }
 
 .wheel-sky {

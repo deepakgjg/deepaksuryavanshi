@@ -1433,138 +1433,45 @@
     return window.requestAnimationFrame(stepBurn);
   }
 
-  function setupHeroBurnVfx() {
+  function setupHeroPortraitFlip() {
     const heroVisual = document.getElementById('hero-visual');
     const stage = document.getElementById('hero-portrait-stage');
-    const vrImg = document.getElementById('hero-img-vr');
-    const burnCanvas = document.getElementById('hero-burn-canvas');
-    if (!heroVisual || !stage || !vrImg || !burnCanvas) return;
+    if (!heroVisual || !stage) return;
 
-    const bCtx = burnCanvas.getContext('2d');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let state = 'idle'; // 'idle' | 'vr' | 'burning'
-    heroVisual.dataset.heroState = state;
-    let heatTimer = 0;
-    let burnTimer = 0;
-    let burnRaf = 0;
-    let sampler = null;
-
-    const ensureSampler = () => {
-      if (!sampler) {
-        sampler = createBurnSampler(vrImg, { sampleWidth: 280, fadeBottom: true });
-      }
-      return sampler;
+    let isCoat = false;
+    let lastHoverEnterMs = 0;
+    const syncState = () => {
+      heroVisual.dataset.heroState = isCoat ? 'coat' : 'vr';
+      heroVisual.classList.toggle('is-coat-flipped', isCoat);
     };
 
-    if (vrImg.complete && vrImg.naturalWidth > 0) {
-      ensureSampler();
-    } else {
-      vrImg.addEventListener('load', ensureSampler, { once: true });
-    }
+    syncState();
 
-    const clearTimers = () => {
-      if (heatTimer) window.clearTimeout(heatTimer);
-      if (burnTimer) window.clearTimeout(burnTimer);
-      heatTimer = 0;
-      burnTimer = 0;
-    };
+    stage.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (!isCoat) lastHoverEnterMs = performance.now();
+      isCoat = true;
+      syncState();
+    });
 
-    const resetToIdle = () => {
-      clearTimers();
-      if (burnRaf) window.cancelAnimationFrame(burnRaf);
-      burnRaf = 0;
-      state = 'idle';
-      heroVisual.dataset.heroState = state;
-      heroVisual.classList.remove('is-vr-active', 'is-heating', 'is-burning', 'is-base-restoring');
-      if (bCtx) bCtx.clearRect(0, 0, burnCanvas.width, burnCanvas.height);
-    };
-
-    const startBurnPhase = () => {
-      clearTimers();
-      if (state !== 'vr') return;
-      const activeSampler = ensureSampler();
-
-      if (reducedMotion || !bCtx || !activeSampler) {
-        resetToIdle();
-        return;
-      }
-
-      state = 'burning';
-      heroVisual.dataset.heroState = state;
-      heroVisual.classList.remove('is-heating');
-      heroVisual.classList.add('is-burning');
-
-      const cw = Math.max(1, burnCanvas.clientWidth || stage.clientWidth * 1.24);
-      const ch = Math.max(1, burnCanvas.clientHeight || stage.clientHeight * 1.48);
-
-      const stageW = cw / 1.24;
-      const stageH = ch / 1.48;
-      const stageX = cw * (0.12 / 1.24);
-      const stageY = ch * (0.18 / 1.48);
-      const imgAspect = activeSampler.sw / activeSampler.sh;
-      const stageAspect = stageW / stageH;
-      let drawW = stageW;
-      let drawH = stageH;
-      if (imgAspect > stageAspect) {
-        drawH = stageW / imgAspect;
-      } else {
-        drawW = stageH * imgAspect;
-      }
-      const drawX = stageX + (stageW - drawW) * 0.5;
-      const drawY = stageY + (stageH - drawH) * 0.5;
-
-      burnRaf = runBurnToAshAnimation({
-        canvas: burnCanvas,
-        ctx: bCtx,
-        sampler: activeSampler,
-        cw,
-        ch,
-        drawX,
-        drawY,
-        drawW,
-        drawH,
-        durationMs: 2250,
-        scaleFactor: 1.0,
-        isActive: () => state === 'burning',
-        onRaf: (id) => { burnRaf = id; },
-        onRestoreReady: () => {
-          heroVisual.classList.add('is-base-restoring');
-        },
-        onComplete: resetToIdle,
-      });
-    };
-
-    const activateVrSequence = () => {
-      if (state !== 'idle') return;
-      state = 'vr';
-      heroVisual.dataset.heroState = state;
-      heroVisual.classList.add('is-vr-active');
-      clearTimers();
-
-      heatTimer = window.setTimeout(() => {
-        if (state === 'vr') heroVisual.classList.add('is-heating');
-      }, 3100);
-
-      burnTimer = window.setTimeout(startBurnPhase, 4000);
-    };
-
-    stage.addEventListener('mouseenter', activateVrSequence);
-
-    stage.addEventListener('mouseleave', () => {
-      if (state === 'vr') {
-        resetToIdle();
-      }
+    stage.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      isCoat = false;
+      syncState();
     });
 
     stage.addEventListener('click', () => {
-      if (state === 'idle') activateVrSequence();
+      // Prevent mouseenter + synthetic click on the same tap from immediately toggling back to VR
+      if (performance.now() - lastHoverEnterMs < 400) return;
+      isCoat = !isCoat;
+      syncState();
     });
 
     stage.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && state === 'idle') {
+      if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        activateVrSequence();
+        isCoat = !isCoat;
+        syncState();
       }
     });
   }
@@ -2046,7 +1953,7 @@
   function init() {
     populateTracksAndProjects();
     setupHeroAndShowcase();
-    setupHeroBurnVfx();
+    setupHeroPortraitFlip();
     setupToolLogosFireVfx();
     setupExperienceVfx();
     setupInteractions();

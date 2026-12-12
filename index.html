@@ -8,13 +8,13 @@
     <link
       rel="preload"
       as="image"
-      href="./hero/deepak-studio-base.png"
+      href="./hero/deepak-vr-hero.png"
       type="image/png"
     />
     <link
       rel="preload"
       as="image"
-      href="./hero/deepak-vr-hero.png"
+      href="./hero/deepak-coat-hero.png"
       type="image/png"
     />
     <link
@@ -103,24 +103,29 @@
             </div>
           </div>
 
-          <div class="hero-visual" id="hero-visual">
+          <div class="hero-visual" id="hero-visual" data-hero-state="vr">
             <div class="hero-halo-glow" aria-hidden="true"></div>
             <div class="hero-light-ring" aria-hidden="true"></div>
             <div class="hero-light-ring hero-light-ring--inner" aria-hidden="true"></div>
-            <div class="hero-portrait-stage" id="hero-portrait-stage" tabindex="0" aria-label="Interactive Deepak Suryavanshi portrait">
-              <img
-                id="hero-img-base"
-                src="./hero/deepak-studio-base.png"
-                alt="Deepak Suryavanshi studio portrait"
-                class="hero-portrait-img hero-portrait-base"
-              />
-              <img
-                id="hero-img-vr"
-                src="./hero/deepak-vr-hero.png"
-                alt="Deepak Suryavanshi in futuristic orange VR headset"
-                class="hero-portrait-img hero-portrait-vr"
-              />
-              <canvas id="hero-burn-canvas" class="hero-burn-canvas" aria-hidden="true"></canvas>
+            <div class="hero-portrait-stage" id="hero-portrait-stage" tabindex="0" aria-label="Deepak Suryavanshi interactive portrait — hover to flip to coat portrait">
+              <div class="hero-flip-card" id="hero-flip-card">
+                <div class="hero-flip-face hero-flip-face--front">
+                  <img
+                    id="hero-img-base"
+                    src="./hero/deepak-vr-hero.png"
+                    alt="Deepak Suryavanshi in orange VR headset"
+                    class="hero-portrait-img hero-portrait-vr-front"
+                  />
+                </div>
+                <div class="hero-flip-face hero-flip-face--back">
+                  <img
+                    id="hero-img-coat"
+                    src="./hero/deepak-coat-hero.png"
+                    alt="Deepak Suryavanshi in tailored coat suit"
+                    class="hero-portrait-img hero-portrait-coat"
+                  />
+                </div>
+              </div>
               <div class="hero-portrait-sheen" aria-hidden="true"></div>
             </div>
             <div class="hero-floor-glow" aria-hidden="true"></div>
