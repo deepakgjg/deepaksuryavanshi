@@ -409,17 +409,17 @@
     { title: 'ML & AI Engineer Program', cat: 'Tech Campaign', desc: 'Modern tech stack badge hierarchy and crisp studio portrait composite.', img: POSTERS[12], start: null },
   ];
 
-  // Row 2: Real uploaded MP4 video reels at native video size (9:16 portrait)
+  // Video Showcase Reels (with 432x768 extracted 9:16 cover images for pre-decoded Hero Wheel)
   const VIDEO_ITEMS = [
-    { title: 'Edit Reel 01', cat: '0:12 Reel', desc: 'Short-form rhythmic edit by Deepak Suryavanshi.', videoSrc: './videos/video_01.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 02', cat: '0:10 Reel', desc: 'High-retention motion cut & transitions.', videoSrc: './videos/video_02.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 03', cat: '0:25 Reel', desc: 'Storytelling edit with synced sound & pacing.', videoSrc: './videos/video_03.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 04', cat: '0:30 Reel', desc: 'Commercial & creative edit showcase.', videoSrc: './videos/video_04.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 05', cat: '0:24 Reel', desc: 'Dynamic visual rhythm & stylized grading.', videoSrc: './videos/video_05.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 06', cat: '0:46 Reel', desc: 'Longer-cut narrative pacing & kinetic edits.', videoSrc: './videos/video_06.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 07', cat: '0:21 Reel', desc: 'Full HD 1080p high-impact motion showcase.', videoSrc: './videos/video_07.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 08', cat: '0:33 Reel', desc: 'Cinematic sequence cut & sound sync.', videoSrc: './videos/video_08.mp4', aspect: '9 / 16' },
-    { title: 'Edit Reel 09', cat: '0:38 Reel', desc: 'Full HD creative storytelling reel.', videoSrc: './videos/video_09.mp4', aspect: '9 / 16' },
+    { title: 'Edit Reel 01', cat: '0:12 Reel', desc: 'Short-form rhythmic edit by Deepak Suryavanshi.', videoSrc: './videos/video_01.mp4', coverSrc: './videos/covers/cover_01.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 02', cat: '0:10 Reel', desc: 'High-retention motion cut & transitions.', videoSrc: './videos/video_02.mp4', coverSrc: './videos/covers/cover_02.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 03', cat: '0:25 Reel', desc: 'Storytelling edit with synced sound & pacing.', videoSrc: './videos/video_03.mp4', coverSrc: './videos/covers/cover_03.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 04', cat: '0:30 Reel', desc: 'Commercial & creative edit showcase.', videoSrc: './videos/video_04.mp4', coverSrc: './videos/covers/cover_04.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 05', cat: '0:24 Reel', desc: 'Dynamic visual rhythm & stylized grading.', videoSrc: './videos/video_05.mp4', coverSrc: './videos/covers/cover_05.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 06', cat: '0:46 Reel', desc: 'Longer-cut narrative pacing & kinetic edits.', videoSrc: './videos/video_06.mp4', coverSrc: './videos/covers/cover_06.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 07', cat: '0:21 Reel', desc: 'Full HD 1080p high-impact motion showcase.', videoSrc: './videos/video_07.mp4', coverSrc: './videos/covers/cover_07.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 08', cat: '0:33 Reel', desc: 'Cinematic sequence cut & sound sync.', videoSrc: './videos/video_08.mp4', coverSrc: './videos/covers/cover_08.jpg', aspect: '9 / 16' },
+    { title: 'Edit Reel 09', cat: '0:38 Reel', desc: 'Full HD creative storytelling reel.', videoSrc: './videos/video_09.mp4', coverSrc: './videos/covers/cover_09.jpg', aspect: '9 / 16' },
   ];
 
   function titleFromFilename(name) {
@@ -626,16 +626,22 @@
       });
     }
 
-    const videoTrack = document.getElementById('video-marquee-track');
+    let resolvedVideoItems = [...VIDEO_ITEMS];
+    window.__deepakPortfolio = {
+      getVideos: () => resolvedVideoItems,
+      openModal,
+    };
+
     const featGrid = document.getElementById('projects-grid');
-    if (videoTrack || featGrid) {
+    if (featGrid) {
       const presetBySrc = new Map(VIDEO_ITEMS.map((v) => [v.videoSrc, v]));
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
       const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 1200) : 0;
 
       const applyVideoItems = (list) => {
-        renderVideoMarquee(videoTrack, list);
+        resolvedVideoItems = list;
         renderFeaturedVideos(featGrid, list);
+        window.dispatchEvent(new CustomEvent('deepak:videos-ready', { detail: list }));
       };
 
       const isLocalDev = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '');
@@ -653,12 +659,15 @@
             const resolved = files.map((f) => {
               const preset = presetBySrc.get(f.src);
               if (preset) return preset;
+              const numMatch = String(f.file || '').match(/(\d{2})/);
               return {
                 title: titleFromFilename(f.file),
                 cat: 'MP4 Reel',
                 autoCat: true,
                 desc: 'Custom video edit uploaded to Deepak Suryavanshi portfolio.',
                 videoSrc: f.src,
+                coverSrc: numMatch ? `./videos/covers/cover_${numMatch[1]}.jpg` : './videos/covers/cover_01.jpg',
+                aspect: '9 / 16',
               };
             });
             applyVideoItems(resolved);

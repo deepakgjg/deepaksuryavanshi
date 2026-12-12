@@ -97,6 +97,9 @@
               <a href="#portfolio-section" class="btn-outline">
                 <span class="roll"><span>View Work</span><span>View Work</span></span>
               </a>
+              <button type="button" class="btn-outline hero-wheel-replay" id="hero-wheel-replay" aria-label="Replay 3D Reel Wheel">
+                <span class="roll"><span>Replay Reel Wheel</span><span>Replay Reel Wheel</span></span>
+              </button>
             </div>
           </div>
 
@@ -123,15 +126,88 @@
             <div class="hero-floor-glow" aria-hidden="true"></div>
           </div>
         </div>
+
+        <!-- 34-Card 3D Video Wheel Hero Entrance (deals -> lifts into painted sky/clouds -> exits to Hero) -->
+        <div
+          class="hero-wheel-overlay is-active"
+          id="hero-wheel-overlay"
+          data-wheel-phase="loading"
+          role="region"
+          aria-label="Interactive vertical video reel wheel showcase"
+        >
+          <div class="wheel-sky" id="wheel-sky" aria-hidden="true"></div>
+
+          <div class="wheel-hud-bar">
+            <div class="wheel-loader-pill" id="wheel-loader-pill" role="status" aria-live="polite">
+              <span class="wheel-loader-dot" aria-hidden="true"></span>
+              <span id="wheel-progress-text">Loading Reel Covers 0%</span>
+            </div>
+            <button type="button" class="wheel-skip-btn" id="wheel-skip-btn" aria-label="Skip wheel intro and reveal hero (Escape)">
+              Skip Intro <span>Esc</span>
+            </button>
+          </div>
+
+          <div class="wheel-frame" id="wheel-frame">
+            <div class="wheel-scene" id="wheel-scene">
+              <div class="wheel-deck" id="wheel-deck"></div>
+            </div>
+          </div>
+
+          <!-- Solid Opaque Sunlit Cloud Bank (lower wheel vanishes cleanly behind clouds) -->
+          <div class="wheel-clouds" id="wheel-clouds" aria-hidden="true">
+            <svg class="wheel-clouds-svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="cloud-back-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff4e4" />
+                  <stop offset="55%" stop-color="#f7cfb0" />
+                  <stop offset="100%" stop-color="#dc9c83" />
+                </linearGradient>
+                <linearGradient id="cloud-front-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fffaf0" />
+                  <stop offset="48%" stop-color="#ffdec0" />
+                  <stop offset="100%" stop-color="#e3a07d" />
+                </linearGradient>
+                <linearGradient id="cloud-base-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fbd2af" />
+                  <stop offset="100%" stop-color="#d28669" />
+                </linearGradient>
+              </defs>
+              <!-- Back sunlit cumulus ridge rising higher on flanks, U-dip in middle -->
+              <path
+                fill="url(#cloud-back-fill)"
+                fill-opacity="1"
+                d="M-40,420 L-40,120 C12,68 95,62 152,108 C186,44 275,38 332,96 C378,78 446,105 474,158 C532,148 594,188 618,236 C672,216 742,220 792,248 C846,204 926,188 984,228 C1028,158 1108,118 1184,132 C1232,56 1334,36 1412,92 C1442,60 1478,72 1490,115 L1490,420 Z"
+              />
+              <!-- Mid fluffy opaque puffs -->
+              <path
+                fill="url(#cloud-front-fill)"
+                fill-opacity="1"
+                d="M-40,420 L-40,192 C24,132 128,136 178,196 C236,154 316,172 354,234 C412,212 486,238 518,284 C584,264 652,278 696,304 C758,270 842,272 894,308 C954,250 1044,234 1112,272 C1168,188 1266,154 1344,190 C1392,126 1456,120 1490,165 L1490,420 Z"
+              />
+              <!-- Bottom foreground opaque bank (guarantees 100% solid occlusion under lower wheel) -->
+              <path
+                fill="url(#cloud-base-fill)"
+                fill-opacity="1"
+                d="M-40,420 L-40,286 C35,244 134,256 196,296 C272,262 364,274 426,318 C508,292 606,304 686,334 C766,304 868,298 948,332 C1028,284 1138,274 1218,312 C1292,256 1412,246 1490,286 L1490,420 Z"
+              />
+            </svg>
+          </div>
+
+          <!-- Header & Headline reveal (fades in ~1s into lift) -->
+          <div class="wheel-headline" id="wheel-headline" aria-hidden="true">
+            <span class="wheel-headline-kicker">34 Vertical Cuts · Pure Reels</span>
+            <h2 class="wheel-headline-title">
+              Deepak Suryavanshi <span>Reel Wheel</span>
+            </h2>
+            <p class="wheel-headline-hint">Drag, swipe, or scroll to spin · Click any reel to watch · Press Esc or wait to enter</p>
+          </div>
+        </div>
       </section>
 
-      <!-- 02. DUAL-ROW SHOWCASE MARQUEE (Row 1: Graphic Design Posters | Row 2: Video Reels) -->
-      <section class="marquee-section" aria-label="Graphic design and video showcase marquee">
+      <!-- 02. SHOWCASE MARQUEE (Graphic Design Posters Only — Videos moved to Hero Wheel) -->
+      <section class="marquee-section" aria-label="Graphic design showcase marquee">
         <div class="marquee-mask">
           <div class="marquee-track" id="design-marquee-track"></div>
-        </div>
-        <div class="marquee-mask marquee-row-two">
-          <div class="marquee-track marquee-track-reverse" id="video-marquee-track"></div>
         </div>
       </section>
 
@@ -935,5 +1011,6 @@
     <div class="toast-msg" id="toast-msg" hidden role="status" aria-live="polite"></div>
 
     <script src="./scroll-animation.js" defer></script>
+    <script src="./hero-wheel.js" defer></script>
   </body>
 </html>
