@@ -685,6 +685,7 @@
               Showcasing high-performing edited reels and visual storytelling crafted to
               engage audiences and deliver results.
             </p>
+            <span class="video-web-hint">Scroll ↑↓ or Sweep / Swipe ←→ across videos for 3D Web-Swing VFX</span>
           </div>
 
           <div class="projects-grid" id="projects-grid"></div>
@@ -1013,9 +1014,26 @@
       </div>
     </div>
 
+    <!-- 3D Spider-Man Interactive 4-Direction Scroll & Web-Slinging VFX Stage -->
+    <div class="spidey-stage" id="spidey-stage" data-spidey-active="0" data-spidey-dir="idle" aria-hidden="true">
+      <canvas id="spidey-web-canvas" class="spidey-web-canvas"></canvas>
+      <div class="spidey-rig" id="spidey-rig">
+        <div class="spidey-aura" aria-hidden="true"></div>
+        <div class="spidey-sense" id="spidey-sense" aria-hidden="true"></div>
+        <img
+          src="./assets/spiderman-3d.png"
+          alt=""
+          class="spidey-3d-img"
+          width="156"
+          height="273"
+        />
+      </div>
+    </div>
+
     <div class="toast-msg" id="toast-msg" hidden role="status" aria-live="polite"></div>
 
     <script src="./scroll-animation.js" defer></script>
     <script src="./hero-wheel.js" defer></script>
+    <script src="./spiderman-scroll.js" defer></script>
   </body>
 </html>

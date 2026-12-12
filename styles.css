@@ -3599,6 +3599,147 @@ div.ci-pill {
     font-size: 11px;
     line-height: 1.35;
   }
+}
+
+.video-web-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(251, 69, 4, 0.1);
+  border: 1px solid rgba(251, 69, 4, 0.34);
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffb17c;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   14. 3D SPIDER-MAN 4-WAY SCROLL & WEB-SLINGING VFX STAGE (#spidey-stage)
+   ========================================================================== */
+
+@keyframes spidey-sense-zap {
+  0%, 100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.12);
+  }
+  55% {
+    opacity: 0.85;
+    transform: translate(-50%, -10px) scale(1.22);
+  }
+}
+
+.spidey-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  perspective: 950px;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.42s;
+}
+
+.spidey-stage.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
+}
+
+.spidey-web-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spidey-rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 156px;
+  height: 273px;
+  margin-left: -78px;
+  margin-top: -136px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 42%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.spidey-aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 52, 24, 0.34) 0%,
+    rgba(38, 138, 255, 0.24) 48%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  transform: translateZ(-28px);
+  pointer-events: none;
+}
+
+.spidey-sense {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 112px;
+  height: 44px;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  background:
+    conic-gradient(from -35deg at 50% 100%, transparent 0deg, rgba(255, 224, 96, 0.95) 8deg, transparent 16deg, transparent 34deg, rgba(255, 110, 40, 0.95) 42deg, transparent 50deg, transparent 68deg, rgba(255, 224, 96, 0.95) 76deg, transparent 84deg);
+  filter: drop-shadow(0 0 10px rgba(255, 195, 72, 0.9));
+}
+
+.spidey-stage.is-spidey-sensing .spidey-sense {
+  animation: spidey-sense-zap 0.48s ease-out;
+}
+
+.spidey-3d-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transform: translateZ(18px);
+  filter:
+    drop-shadow(-6px 10px 18px rgba(0, 0, 0, 0.65))
+    drop-shadow(3px -2px 10px rgba(255, 74, 24, 0.35))
+    drop-shadow(-3px 2px 10px rgba(42, 152, 255, 0.28));
+}
+
+.spidey-stage.is-boosted .spidey-3d-img {
+  filter:
+    drop-shadow(-10px 0 10px rgba(255, 42, 24, 0.55))
+    drop-shadow(10px 0 10px rgba(42, 176, 255, 0.55))
+    drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
+}
+
+@media (max-width: 760px) {
+  .spidey-rig {
+    width: 100px;
+    height: 175px;
+    margin-left: -50px;
+    margin-top: -88px;
+  }
+
+  .video-web-hint {
+    font-size: 11px;
+    padding: 5px 11px;
+  }
 
   .modal-backdrop {
     padding: 12px;
@@ -3651,6 +3792,7 @@ div.ci-pill {
   .tool-icon-wrap,
   .tool-badge.is-tool-burning,
   .wheel-loader-dot,
+  .spidey-sense,
   .hero-visual,
   .hero-halo-glow,
   .hero-light-ring,
